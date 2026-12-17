@@ -1,6 +1,8 @@
+import TrackRows from '../components/TrackRows';
+import {Tabs,TabsList,TabsTrigger} from '../components/ui/tabs';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FiPlus, FiHeart, FiClock, FiBarChart2, FiArrowUpRight, FiPlay, FiDisc } from 'react-icons/fi';
+import { FiPlus, FiBarChart2, FiArrowUpRight, FiPlay, FiDisc } from 'react-icons/fi';
 import CatalogPage from '../components/CatalogPage';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -12,6 +14,8 @@ const count = songs => songs.length + (songs.length === 1 ? ' track' : ' tracks'
 export default function Playlists() {
   const navigate = useNavigate();
   const { playlists, favorites, recentlyPlayed, createPlaylist, setCurrentVideo } = usePlayerStore();
+  const [filter,setFilter] = useState('Playlists');
+  const tracks = filter==='Favorites' ? favorites : recentlyPlayed;
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
 
@@ -21,13 +25,16 @@ export default function Playlists() {
   }
 
   return <CatalogPage title="Library" action={
-    <Button onClick={() => setCreating(true)} aria-expanded={creating}><FiPlus/>New playlist</Button>
+    <Button onClick={() => {setFilter("Playlists");setCreating(true)}} aria-expanded={creating}><FiPlus/>New playlist</Button>
   }>
-    <div className="collections">
-      <Link to="/favorites"><FiHeart/><span>Favorites<small>{count(favorites)}</small></span><FiArrowUpRight/></Link>
-      <Link to="/recently-played"><FiClock/><span>Recently played<small>{count(recentlyPlayed)}</small></span><FiArrowUpRight/></Link>
-      <Link to="/stats"><FiBarChart2/><span>Listening stats<small>Artists & listening time</small></span><FiArrowUpRight/></Link>
-    </div>
+    <Tabs value={filter} onValueChange={setFilter} className="genres library-tabs">
+      <TabsList aria-label="Library views">{['Playlists','Favorites','History'].map(label=>
+        <TabsTrigger key={label} value={label}>{label}</TabsTrigger>)}</TabsList>
+    </Tabs>
+    {filter!=='Playlists' ? <>
+      <h2>{filter} <Link to={filter==='Favorites'?'/favorites':'/recently-played'}>View all ↗</Link></h2>
+      {tracks.length ? <TrackRows songs={tracks}/> : <p>{filter==='Favorites'?'Favorite a track from its options menu.':'Play a song to start your history.'}</p>}
+    </> : <>
     <h2>Your playlists <i>{String(playlists.length).padStart(2, '0')}</i></h2>
     {creating && <form className="inline-edit" onSubmit={create}>
       <Input autoFocus aria-label="Playlist name" placeholder="Playlist name" maxLength={60} value={name}
@@ -45,5 +52,7 @@ export default function Playlists() {
       </Link>
       {p.songs.length > 0 && <button aria-label={'Play ' + p.name} onClick={() => setCurrentVideo(p.songs[0], p.songs)}><FiPlay/></button>}
     </div>)}
+    </>}
+    <Link className="stats-link" to="/stats"><FiBarChart2/>Listening stats<FiArrowUpRight/></Link>
   </CatalogPage>;
 }

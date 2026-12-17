@@ -1,3 +1,4 @@
+import {uniqueRecordings} from '../utils/library';
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '../components/ui/tabs';
 import {Button} from '../components/ui/button';
 import {motion,useReducedMotion} from 'motion/react';
@@ -31,9 +32,9 @@ function Shelf({title,songs}) {
 
 export default function Home(){
   useDocumentTitle('Home');
-  const recent = usePlayerStore(s=>s.recentlyPlayed);
+  const recent = uniqueRecordings(usePlayerStore(s=>s.recentlyPlayed));
   const [mood,choose] = useState('All');
-  const {data=[],isFetching,refetch}=useQuery({queryKey:['home',mood],queryFn:()=>searchSongs(moods[mood],{limit:24})});
+  const {data=[],isFetching,refetch}=useQuery({select:uniqueRecordings,queryKey:['home',mood],queryFn:()=>searchSongs(moods[mood],{limit:24})});
   const reduced = useReducedMotion();
   const showRecent = mood==='All' && recent.length>0;
   const shortHistory = showRecent && recent.length < 5;

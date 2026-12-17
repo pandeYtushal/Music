@@ -50,7 +50,6 @@ The codebase is organized into high-cohesion, decoupled modules:
 
 The application themes are permanently set to a premium glassmorphic dark mode layout:
 - **Unified Color Fields**: Global glowing nodes (`.ambient-glow-1`, `.ambient-glow-2`) are placed behind floating elements, ensuring visual depth across views.
-- **Blur Tokens**: All components utilize a standardized `.glass-surface` token (blended at `36px` backdrop-blur opacity and border outline highlights) to match modern Spotify and Apple Music designs.
 
 ---
 

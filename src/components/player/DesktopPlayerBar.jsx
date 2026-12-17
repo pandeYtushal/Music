@@ -12,6 +12,7 @@ const DesktopPlayerBar = ({
 }) => {
   return (
     <div
+      inert={isExpanded}
       className={`hidden md:flex justify-between items-center fixed bottom-0 inset-x-0 z-[150] h-[66px] transition-transform duration-200 bg-[#101010] border-t border-white/10 px-3 ${
         isExpanded ? 'translate-y-[150%] opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
       }`}

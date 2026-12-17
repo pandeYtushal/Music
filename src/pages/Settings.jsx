@@ -3,11 +3,7 @@ import { usePlayerStore } from '../store/usePlayerStore';
 import CatalogPage from '../components/CatalogPage';
 import { Input } from '../components/ui/input';
 
-const shortcuts = [
-  ['Play or pause','Space'], ['Command palette','Ctrl / ⌘ + K'], ['Seek','← →'],
-  ['Volume','↑ ↓'], ['Mute','M'], ['Next track','N'], ['Previous track','P'],
-  ['Shuffle','S'], ['Repeat','R'], ['Full screen','F'], ['Close player','Esc']
-];
+import { ShortcutList } from '../components/ShortcutGuide';
 
 function Switch({label,active,toggle}) {
   return <button role="switch" aria-label={label} aria-checked={active} onClick={toggle}><span/></button>;
@@ -55,7 +51,7 @@ export default function Settings() {
       </section>
       <section className="shortcuts">
         <h2>Keyboard shortcuts</h2>
-        {shortcuts.map(([action,key]) => <div key={action}>{action}<kbd>{key}</kbd></div>)}
+        <ShortcutList/>
       </section>
     </div>
   </CatalogPage>;

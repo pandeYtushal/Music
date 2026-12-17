@@ -11,10 +11,9 @@ const languages = [
   'Sanskrit', 'Santali', 'Sindhi', 'Tulu',
 ];
 
-export default function SearchForm({ large = false }) {
+export default function SearchForm({ large = false, onInput, inline = false }) {
   const [open, setOpen] = useState(false);
   const [params] = useSearchParams();
-  const inline = large && !params.get('q')?.trim();
   const navigate = useNavigate();
   return <div className="music-search"
     onBlur={e=>{if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)}}
@@ -33,13 +32,13 @@ export default function SearchForm({ large = false }) {
       }}>
         <FiSearch size={17}/>
         <Input className="border-0 px-0 shadow-none focus-visible:ring-0" key={params.get('q')} name="term" defaultValue={params.get('q') || ''} type="search" aria-label="Search music" placeholder={large ? "Search songs or albums" : "Search music"} maxLength={120} autoComplete="off"
-          onFocus={()=>setOpen(true)} onClick={()=>setOpen(true)} onChange={e=>setOpen(!e.target.value.trim())}/>
+          onFocus={()=>setOpen(true)} onClick={()=>setOpen(true)} onChange={e=>{onInput?.(e.target.value);setOpen(!e.target.value.trim())}}/>
         <button type="submit" aria-label="Search"><FiArrowRight/></button>
       </form>
       {(inline || open) && <section className={inline ? 'languages' : 'languages language-popup'}>
         <h2>Browse by language</h2>
         <div>{languages.map(language=>
-          <Link key={language} to={'/search?q='+encodeURIComponent(language+' songs')} onClick={()=>setOpen(false)}>{language}</Link>
+          <Link key={language} to={'/search?q='+encodeURIComponent(language+' songs')} onClick={()=>{setOpen(false);onInput?.(language+' songs')}}>{language}</Link>
         )}</div>
       </section>}
     </div>;

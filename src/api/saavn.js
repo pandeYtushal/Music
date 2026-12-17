@@ -209,30 +209,3 @@ export const getSongById = async (id, { signal } = {}) => {
     }
   });
 };
-
-/**
- * Fetch lyrics by Saavn song ID.
- *
- * @param {string}      id
- * @param {object}      [opts]
- * @param {AbortSignal} [opts.signal]
- */
-export const getLyrics = async (id, { signal } = {}) => {
-  const cleanId = String(id || '').trim();
-  if (!cleanId) return null;
-
-  const cacheKey = `lyrics:${cleanId}`;
-  const cached   = cacheGet(cacheKey);
-  if (cached) return cached;
-
-  return dedupe(cacheKey, async () => {
-    try {
-      const data   = await fetchWithFallback('/lyrics', { id: cleanId }, signal);
-      const lyrics = Array.isArray(data) ? (data[0]?.lyrics || data[0]?.snippet) : (data?.data?.lyrics || data?.data?.snippet || data?.lyrics || null);
-      if (lyrics) cacheSet(cacheKey, lyrics);
-      return lyrics;
-    } catch {
-      return null;
-    }
-  });
-};

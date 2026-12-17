@@ -1,3 +1,5 @@
+import {useState,useEffect} from 'react';
+import {uniqueRecordings} from '../utils/library';
 import {Link,useSearchParams} from 'react-router-dom';
 import {useQuery} from '@tanstack/react-query';
 import TrackRows from '../components/TrackRows';
@@ -8,9 +10,19 @@ import {FiArrowUpRight} from 'react-icons/fi';
 
 export default function Search(){
   const [params]=useSearchParams();
-  const q=params.get('q')?.trim();
+  const term=params.get('q')?.trim() || '';
+  return <SearchResults key={term} term={term}/>;
+}
 
-  const {data=[],isFetching}=useQuery({queryKey:['search',q],queryFn:()=>searchSongs(q,{limit:24}),enabled:!!q});
+function SearchResults({term}){
+  const [draft,setDraft]=useState(term);
+  const [q,setQuery]=useState(term);
+  useEffect(()=>{
+    const timer=setTimeout(()=>setQuery(draft.trim()),320);
+    return ()=>clearTimeout(timer);
+  },[draft]);
+
+  const {data=[],isFetching}=useQuery({select:uniqueRecordings,queryKey:['search',q],queryFn:()=>searchSongs(q,{limit:24}),enabled:!!q});
   let history=[];
   try { history=JSON.parse(localStorage.getItem('meld-search') || '[]').filter(x=>typeof x==='string'); } catch { /* optional */ }
   const links = items => <div className="search-links">{items.map((x,i) =>
@@ -19,9 +31,9 @@ export default function Search(){
     </Link>)}</div>;
 
   return <CatalogPage title="Search">
-    <div className="lookup"><SearchForm large/></div>
-    {!q && history.length>0 && <section><h2>Recent searches</h2>{links(history)}</section>}
-    {q && (data.length ? <><h2>Tracks <i>{data.length}</i></h2><TrackRows songs={data}/></> :
+    <div className="lookup"><SearchForm large onInput={setDraft} inline={!draft.trim()}/></div>
+    {!draft.trim() && history.length>0 && <section><h2>Recent searches</h2>{links(history)}</section>}
+    {draft.trim() !== q ? <p role="status">Searching…</p> : q && (data.length ? <><h2>Tracks <i>{data.length}</i></h2><TrackRows songs={data}/></> :
       <p role="status">{isFetching ? 'Searching…' : 'No tracks found. Try another search.'}</p>)}
   </CatalogPage>;
 }

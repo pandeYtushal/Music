@@ -1,3 +1,6 @@
+import {uniqueRecordings} from '../utils/library';
+import {Link} from 'react-router-dom';
+import Mixes from '../components/Mixes';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { FiArrowUpRight, FiPlay } from 'react-icons/fi';
@@ -22,11 +25,12 @@ export default function Discover() {
   const [title, query] = stations[selected];
   const play = usePlayerStore(s => s.setCurrentVideo);
   const { data: songs = [], isFetching, refetch } = useQuery({
+    select:uniqueRecordings,
     queryKey: ['station', query],
     queryFn: () => searchSongs(query, { limit: 16 }),
   });
 
-  return <CatalogPage title="Discover">
+  return <CatalogPage title="Discover" action={<Link to="/search">Languages ↗</Link>}>
     <div className="catalog-split">
       <nav aria-label="Browse music" className="station-list scrollbar-hide">
         {stations.map(([name], i) => (
@@ -43,5 +47,6 @@ export default function Discover() {
           <p role="status">Finding tracks…</p> : <button onClick={() => refetch()}>No tracks available. Retry</button>}
       </section>
     </div>
+    <Mixes/>
   </CatalogPage>;
 }

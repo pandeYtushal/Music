@@ -1,19 +1,16 @@
 import { NavLink } from 'react-router-dom';
-import { FiHome, FiCompass, FiSearch, FiList } from 'react-icons/fi';
-
-import { FiSettings } from 'react-icons/fi';
+import { Home as FiHome, Compass as FiCompass, Search as FiSearch, Library as FiList } from 'lucide-react';
 
 const NAV = [
   { label: 'HOME', to: '/home', icon: FiHome },
   { label: 'DISCOVER', to: '/discover', icon: FiCompass },
   { label: 'SEARCH', to: '/search', icon: FiSearch },
   { label: 'LIBRARY', to: '/playlists', icon: FiList },
-  { label: 'SETTINGS', to: '/settings', icon: FiSettings },
 ];
 
 export default function MobileNav() {
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-[90] bg-background border-t border-border pb-[env(safe-area-inset-bottom)]">
+    <nav className="mobile-tabs md:hidden fixed bottom-0 left-0 right-0 z-[90] bg-background border-t border-border pb-[env(safe-area-inset-bottom)]">
       <div className="flex items-center justify-around h-16 px-2">
         {NAV.map(({ label, to, icon: Icon }) => (
           <NavLink

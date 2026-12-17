@@ -147,3 +147,14 @@ export const isSongAcceptable = (song) => {
 
   return true;
 };
+
+// Preserve alternate versions and user history. Group matching recordings only for display.
+export function uniqueRecordings(songs) {
+  const seen = new Set();
+  return songs.filter(song=>{
+    const key = [song.name, song.primaryArtists, song.duration].join('|').toLowerCase().replace(/\s+/g,' ');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}

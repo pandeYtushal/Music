@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 
@@ -6,6 +6,8 @@ import { HelmetProvider } from 'react-helmet-async';
 import DesktopNav from './components/navigation/DesktopNav';
 import MobileNav from './components/navigation/MobileNav';
 import Player from './components/Player';
+import './entry.css';
+import { ShortcutGuide } from './components/ShortcutGuide';
 import CommandPalette from './components/CommandPalette';
 import AddToPlaylistModal from './components/AddToPlaylistModal';
 import Toast from './components/Toast';
@@ -37,12 +39,30 @@ function AppContent() {
   const location = useLocation();
   const isWelcomePage = location.pathname === '/welcome';
 
+  const [panel, setPanel] = useState(null);
+  useEffect(() => {
+    function keys(e) {
+      if (e.defaultPrevented || e.repeat || e.altKey || document.querySelector('dialog[open]')) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPanel('commands');
+      } else if (e.key === '?' && !e.target.closest?.('input, textarea, select, [contenteditable]')) {
+        e.preventDefault();
+        setPanel('shortcuts');
+      }
+    }
+    window.addEventListener('keydown',keys);
+    return () => window.removeEventListener('keydown',keys);
+  }, []);
+
   // Custom hooks
   usePageTracking();
 
   return (
     <div className="relative flex flex-col min-h-screen text-primary bg-background font-sans selection:bg-surface-raised selection:text-primary z-0">
       <ScrollToTop />
+      {panel==='commands' && <CommandPalette onClose={()=>setPanel(null)} onShortcuts={()=>setPanel('shortcuts')}/>}
+      {panel==='shortcuts' && <ShortcutGuide onClose={()=>setPanel(null)}/>}
       <NetworkStatus />
       <SEO /> {/* Base SEO, pages can override this */}
 
@@ -52,7 +72,7 @@ function AppContent() {
         <Suspense fallback={<GlobalLoader />}>
           <Routes>
             <Route path="/"                  element={<Navigate to="/welcome" replace />} />
-            <Route path="/welcome"           element={<Welcome />} />
+            <Route path="/welcome"           element={<Welcome onShortcuts={()=>setPanel('shortcuts')} />} />
             <Route path="/home"              element={<Home />} />
             <Route path="/discover"          element={<Discover />} />
             <Route path="/search"            element={<Search />} />
@@ -72,7 +92,7 @@ function AppContent() {
 
       {!isWelcomePage && (
         <>
-          <CommandPalette />
+
           <AddToPlaylistModal />
           <Toast />
           <MobileNav />

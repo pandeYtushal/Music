@@ -99,7 +99,7 @@ const isInputFieldActive = () => {
   const tagName = activeEl.tagName.toUpperCase();
   return (
     tagName === 'INPUT' ||
-    tagName === 'TEXTAREA' ||
+    tagName === 'TEXTAREA' || tagName === 'SELECT' ||
     activeEl.isContentEditable ||
     activeEl.getAttribute('role') === 'textbox'
   );
@@ -111,7 +111,7 @@ const Player = () => {
     playlist, favorites, recentlyPlayed, toggleFavorite, autoplay, quality,
     shuffle, repeatMode, toggleShuffle, cycleRepeatMode,
     openAddToPlaylistModal, setCurrentVideo, currentIndex,
-    addToQueue, playNextInQueue, removeFromQueue, clearQueue, reorderQueue,
+    removeFromQueue, clearQueue, reorderQueue,
   } = usePlayerStore();
 
   const toast = useToast();
@@ -125,7 +125,6 @@ const Player = () => {
   const [isDraggingVolume, setIsDraggingVolume] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [recommendedSongs, setRecommendedSongs] = useState([]);
-  const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false);
   const [shouldPrefetch, setShouldPrefetch] = useState(false);
   const [prevVideoId, setPrevVideoId] = useState(currentVideo?.id);
   if (currentVideo?.id !== prevVideoId) {
@@ -133,22 +132,12 @@ const Player = () => {
     setShouldPrefetch(false);
   }
 
-  // ── Touch gesture state ──
-  const [touchStart, setTouchStart] = useState(null);
-  const [touchEnd, setTouchEnd] = useState(null);
-  const [miniTouchStart, setMiniTouchStart] = useState(null);
-  const [miniFeedback, setMiniFeedback] = useState('');
-  const isSwiping = useRef(false);
-
   // ── Refs ──
   const audioRef = useRef(null);
-  const fullSeekRef = useRef(null);
-  const fullVolumeRef = useRef(null);
   const desktopSeekRef = useRef(null);
   const desktopVolumeRef = useRef(null);
   const activeProgressRef = useRef(null);
   const activeVolumeRef = useRef(null);
-  const miniGestureRef = useRef(false);
 
   // ── Derived values ──
   const audioUrl = pickAudioUrl(currentVideo?.downloadUrl, quality);
@@ -164,13 +153,6 @@ const Player = () => {
   const ytPlayerRef = useRef(null);       // tracks the current YT video ID loaded
   const ytDurationRef = useRef(0);        // caches YT duration to avoid repeated IPC calls
 
-  // ── Haptic pulse helper ──
-  const pulse = useCallback((type = 'tap') => {
-    setMiniFeedback(type);
-    window.setTimeout(() => setMiniFeedback(''), 180);
-    if (navigator.vibrate) navigator.vibrate(type === 'swipe' ? 18 : 8);
-  }, []);
-
   // ── Next handler (with recommendation fallback) ──
   const handleNext = useCallback(() => {
     if (shuffle && playlist.length > 1) playNext();
@@ -185,7 +167,7 @@ const Player = () => {
   }, [shuffle, playlist, currentIndex, repeatMode, recommendedSongs, playNext, setCurrentVideo]);
 
   // ── Audio ended handler ──
-  const handleEnded = () => {
+  const handleEnded = useCallback(() => {
     if (repeatMode === 'one') {
       if (isYTSource) {
         ytPlayer.seekTo(0);
@@ -198,7 +180,7 @@ const Player = () => {
     }
     if (autoplay || repeatMode === 'all' || shuffle) handleNext();
     else setIsPlaying(false);
-  };
+  }, [repeatMode, isYTSource, autoplay, shuffle, handleNext, setIsPlaying]);
 
   // ── YouTube Engine Callbacks (Ref to avoid stale closures) ──
   const ytCallbacks = useRef({ setIsPlaying, setDuration, setPlayed, setShouldPrefetch, handleEnded });
@@ -362,7 +344,7 @@ const Player = () => {
   // ── Global Keyboard Shortcuts ──
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (isInputFieldActive()) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || isInputFieldActive() || document.querySelector('dialog[open]')) return;
 
       switch (e.code) {
         case 'Space':
@@ -507,10 +489,10 @@ const Player = () => {
 
   // ── Debounced recommendation fetches (scored + interleaved) ──
   useEffect(() => {
+    if (!currentVideo) return;
     let cancelled = false;
     const debounceTimer = setTimeout(async () => {
       try {
-        setIsLoadingRecommendations(true);
         const responses = await Promise.allSettled(
           recommendationQueries.map(({ q }) => searchSongs(q, { limit: 8 })),
         );
@@ -528,11 +510,11 @@ const Player = () => {
         );
 
         const seen = new Set(queueIds);
-        const buckets = { artist: [], album: [], taste: [], mood: [], vibe: [] };
+        const buckets = { artist: [], taste: [], mood: [] };
 
         responses.forEach((response, idx) => {
           if (response.status !== 'fulfilled') return;
-          const bucket = recommendationQueries[idx]?.bucket || 'vibe';
+          const bucket = recommendationQueries[idx].bucket;
           (response.value || []).forEach((song) => {
             if (!song?.id || seen.has(song.id)) return;
             if (!isSongAcceptable(song, currentLang, allowedLangs)) return;
@@ -556,8 +538,6 @@ const Player = () => {
         if (!cancelled) setRecommendedSongs(ranked);
       } catch {
         if (!cancelled) setRecommendedSongs([]);
-      } finally {
-        if (!cancelled) setIsLoadingRecommendations(false);
       }
     }, 2500); // longer debounce = fewer wasted requests when skipping songs quickly
     return () => { cancelled = true; clearTimeout(debounceTimer); };
@@ -584,10 +564,7 @@ const Player = () => {
   }, [currentVideo, title, artist, imageUrl, playNext, playPrevious, setIsPlaying]);
 
   // ── Seek / volume drag logic ──
-  const updateSeek = useCallback((clientX) => {
-    if (!activeProgressRef.current) return;
-    const rect = activeProgressRef.current.getBoundingClientRect();
-    const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  const seek = useCallback((pct) => {
     setPlayed(pct);
     if (isYTSource) {
       const dur = ytDurationRef.current || ytPlayer.getDuration();
@@ -597,10 +574,15 @@ const Player = () => {
     }
   }, [isYTSource]);
 
+  const updateSeek = useCallback((x) => {
+    const rect = activeProgressRef.current?.getBoundingClientRect();
+    if (rect?.width && Number.isFinite(x)) seek(Math.max(0, Math.min(1, (x - rect.left) / rect.width)));
+  }, [seek]);
+
   const handleSeekStart = useCallback((e, ref) => {
     setIsSeeking(true);
     activeProgressRef.current = ref.current;
-    updateSeek(e.clientX || e.touches?.[0]?.clientX);
+    updateSeek(e.clientX ?? e.touches?.[0]?.clientX);
   }, [updateSeek]);
 
   const updateVol = useCallback((clientX) => {
@@ -639,39 +621,6 @@ const Player = () => {
       window.removeEventListener('touchend', onUp);
     };
   }, [isSeeking, isDraggingVolume, updateSeek, updateVol]);
-
-  // ── Swipe gestures (full-screen) ──
-  const handleSwipeStart = (e) => { setTouchEnd(null); setTouchStart(e.targetTouches[0].clientX); isSwiping.current = false; };
-  const handleSwipeMove = (e) => { setTouchEnd(e.targetTouches[0].clientX); if (touchStart && Math.abs(touchStart - e.targetTouches[0].clientX) > 10) isSwiping.current = true; };
-  const handleSwipeEnd = () => { if (!touchStart || !touchEnd) return; const d = touchStart - touchEnd; if (d > 50) handleNext(); else if (d < -50) playPrevious(); };
-
-  // ── Mini-player touch gestures ──
-  const handleMiniTouchStart = (e) => {
-    const touch = e.targetTouches[0];
-    setMiniTouchStart({ x: touch.clientX, y: touch.clientY });
-    setTouchEnd(null);
-  };
-
-  const handleMiniTouchEnd = (e) => {
-    if (!miniTouchStart) return;
-    const touch = e.changedTouches[0];
-    const dx = touch.clientX - miniTouchStart.x;
-    const dy = touch.clientY - miniTouchStart.y;
-    const absX = Math.abs(dx);
-    const absY = Math.abs(dy);
-
-    if (absY > 42 && absY > absX && dy < 0) {
-      miniGestureRef.current = true;
-      pulse('swipe');
-      setIsExpanded(true);
-    } else if (absX > 52 && absX > absY) {
-      miniGestureRef.current = true;
-      pulse('swipe');
-      if (dx < 0) handleNext();
-      else playPrevious();
-    }
-    setMiniTouchStart(null);
-  };
 
   // ── Share handler ──
   const handleShare = useCallback(() => {
@@ -737,13 +686,11 @@ const Player = () => {
         isPlaying={isPlaying}
         played={played}
         isExpanded={isExpanded}
-        miniFeedback={miniFeedback}
+        onSeek={seek}
+        onNext={handleNext}
+        onPrev={playPrevious}
         onTogglePlay={onTogglePlay}
         onExpand={() => setIsExpanded(true)}
-        onTouchStart={handleMiniTouchStart}
-        onTouchEnd={handleMiniTouchEnd}
-        miniGestureRef={miniGestureRef}
-        pulse={pulse}
       />
 
       {/* Desktop bottom player bar */}
@@ -775,7 +722,7 @@ const Player = () => {
 
       {/* Full-screen player overlay */}
       <Suspense fallback={null}>
-        <FullScreenPlayer
+        {isExpanded && <FullScreenPlayer
           title={title}
           artist={artist}
           imageUrl={imageUrl}
@@ -788,12 +735,8 @@ const Player = () => {
           isMuted={isMuted}
           shuffle={shuffle}
           repeatMode={repeatMode}
-          isExpanded={isExpanded}
           playlist={playlist}
           currentIndex={currentIndex}
-          recommendedSongs={recommendedSongs}
-          isLoadingRecommendations={isLoadingRecommendations}
-          autoplay={autoplay}
           onTogglePlay={onTogglePlay}
           onToggleFav={onToggleFav}
           onNext={handleNext}
@@ -808,16 +751,9 @@ const Player = () => {
           onRemoveFromQueue={removeFromQueue}
           onClearQueue={clearQueue}
           onReorderQueue={reorderQueue}
-          onPlayNextInQueue={playNextInQueue}
-          onAddToQueue={addToQueue}
-          fullSeekRef={fullSeekRef}
-          fullVolumeRef={fullVolumeRef}
-          onSeekStart={handleSeekStart}
-          onVolStart={handleVolStart}
-          onSwipeStart={handleSwipeStart}
-          onSwipeMove={handleSwipeMove}
-          onSwipeEnd={handleSwipeEnd}
-        />
+          onSeek={seek}
+          onVolume={value => { setVolume(value); setIsMuted(false); }}
+        />}
       </Suspense>
     </>
   );

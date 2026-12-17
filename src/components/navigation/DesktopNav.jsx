@@ -30,14 +30,14 @@ export default function DesktopNav() {
   const nav = (items) => items.map(([label,path,Icon]) =>
     <NavLink key={path} title={label} to={path} end><Icon size={18}/><span>{label}</span></NavLink>);
   return <>
-    <header className="toolbar">
+    <header className={pathname === '/search' ? 'toolbar on-search' : 'toolbar'}>
       <Link className="wordmark" to="/home" title="MELDMUSIC">
         <svg width="23" height="23" viewBox="0 0 30 30" aria-hidden="true">
           <path d="M3 18V12 M9 23V7 M15 27V3 M21 21V9 M27 17V13" stroke="currentColor" strokeWidth="4" strokeLinecap="round"/>
         </svg><span>meld</span>
       </Link>
       <nav className="primary-nav">{nav([links[0],links[1],links[5],links[3]])}</nav>
-      {pathname === '/search' ? <Link className="ml-auto text-sm" to="/search">Search</Link> : <SearchForm/>}
+      {pathname !== '/search' && <SearchForm/>}
       <details ref={menu}>
         <summary aria-label="Open menu" title={name}><FiMenu size={21}/></summary>
         <nav onClick={()=>{menu.current.open=false}}>

@@ -1,0 +1,39 @@
+.welcome {min-height:100svh;display:flex;flex-direction:column;padding:0 7%;overflow:clip;background:#090909}
+.welcome header,.welcome-logo,.welcome header button,.welcome nav,.welcome nav a,.welcome-body,.commands button,.key-guide>div>div {display:flex;align-items:center}
+.welcome header {justify-content:space-between;padding:calc(20px + env(safe-area-inset-top)) 0;border-bottom:1px solid #282828}
+.welcome-logo {font-weight:800;letter-spacing:-.07em;font-size:30px;gap:6px}
+.welcome header button {color:#bbb;font-size:14px;gap:8px;height:44px}
+.welcome-body {flex:1;justify-content:space-between;gap:5%;padding:6vh 0}
+.welcome-copy {position:relative;z-index:1}
+.welcome-copy h1 {font-size:clamp(54px,8vw,154px);line-height:.93;letter-spacing:-.078em;font-weight:600}
+.welcome-copy p {margin:28px 0;max-width:385px;color:#b5b5b5;font-size:clamp(15px,1.32vw,20px);line-height:1.55}
+.welcome nav {gap:24px;flex-wrap:wrap}
+.welcome nav a {min-height:48px;gap:9px;font-size:15px;font-weight:550}
+.welcome nav a:first-child {border-radius:30px;background:white;color:black;padding:0 22px}
+.welcome nav a:hover {opacity:.8}
+.vinyl {position:relative;flex:none;width:min(43vw,72vh);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle,transparent 0 2px,#0008 2px 3px),conic-gradient(from 20deg,#111,#888 14%,#161616 26%,#343434 38%,#101010 52%,#aaa 66%,#111 80%,#222 92%,#111);border:5px solid #111;outline:1px solid #555}
+.vinyl:before {content:'';position:absolute;inset:8%;border-radius:50%;border:3px solid #1119;box-shadow:inset 0 0 0 3vw #0001,inset 0 0 0 calc(3vw + 2px) #0005}
+.vinyl div {width:33%;aspect-ratio:1;border-radius:50%;background:#eee;color:black;display:flex;justify-content:center;align-items:flex-start;position:relative}
+.vinyl div:after {content:'';position:absolute;inset:46%;background:#111;border-radius:50%}
+.vinyl svg {width:26%;height:26%;margin-top:13%}
+@media(max-width:740px) and (orientation:portrait){
+ .welcome-body {flex-direction:column-reverse;justify-content:center;align-items:start;gap:4vh;padding:4vh 0}
+ .vinyl {width:min(70vw,34svh);align-self:center}
+ .welcome-copy h1 {font-size:clamp(46px,12vw,74px)}
+ .welcome-copy p {margin:18px 0}
+ .welcome nav {gap:16px}
+ .welcome nav a {font-size:14px}
+ .welcome nav a:first-child {padding:0 16px}
+}
+.key-guide h3 {font:500 11px monospace;text-transform:uppercase;letter-spacing:.12em;color:#aaa;margin:18px 0 6px}
+.key-guide>div>div {justify-content:space-between;font-size:14px;min-height:40px;border-bottom:1px solid #ffffff0c}
+.key-guide span {display:flex;gap:6px}
+.key-guide kbd,.welcome kbd,.commands kbd {font:12px monospace;min-width:26px;text-align:center;background:#222;border:1px solid #404040;border-bottom-width:2px;padding:4px 7px;border-radius:6px;color:#eee}
+.key-search {background:#242424;width:100%;padding:12px 14px;border-radius:9px;font-size:16px;margin-bottom:8px}
+.commands button {gap:14px;min-height:44px;text-align:left;width:100%;border-radius:7px;padding:6px 10px;font-size:14px}
+.commands button:is(:hover,:focus-visible) {background:#303030}
+.commands kbd {margin-left:auto}
+.commands img {width:38px;height:38px;object-fit:cover}
+.commands span,.commands small {display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.commands small,.commands p {color:#aaa}
+.commands p {padding:12px}

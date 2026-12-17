@@ -1,3 +1,6 @@
+import {useState} from 'react';
+import {Ellipsis} from 'lucide-react';
+import Sheet from './Sheet';
 import {FiHeart,FiPlus,FiPlay,FiPause,FiList,FiTrash2,FiSkipForward} from 'react-icons/fi';
 import {usePlayerStore} from '../store/usePlayerStore';
 import {pickImageUrl} from '../utils/media';
@@ -5,21 +8,29 @@ import {formatDuration} from '../utils/format';
 
 export default function TrackRows({songs,onRemove}) {
   const {currentVideo,isPlaying,setIsPlaying,setCurrentVideo,addToQueue,playNextInQueue,openAddToPlaylistModal,favorites,toggleFavorite} = usePlayerStore();
-  return <div className="track-rows">{songs.map(song=>{
+  const [selected,select] = useState(null);
+  const action = fn => () => {select(null);fn(selected)};
+  const saved = selected && favorites.some(f=>f.id===selected.id);
+  return <><div className="track-rows">{songs.map(song=>{
     const active = song.id===currentVideo?.id;
-    const liked = favorites.some(f=>f.id===song.id);
     return <div key={song.id} className={active?'playing':''}>
       <button onClick={()=>active?setIsPlaying(!isPlaying):setCurrentVideo(song,songs)}>
         <img src={pickImageUrl(song.image)} alt="" loading="lazy"/>
         {active && isPlaying?<FiPause/>:<FiPlay/>}
         <span><b>{song.name}</b><small>{song.primaryArtists}</small></span>
       </button>
-      {onRemove && <button title="Play next" onClick={()=>playNextInQueue(song)}><FiSkipForward/></button>}
-      <button title="Add to playlist" onClick={()=>openAddToPlaylistModal(song)}><FiList/></button>
-      <button title="Add to queue" onClick={()=>addToQueue(song)}><FiPlus/></button>
-      <button title="Favorite" aria-pressed={liked} onClick={()=>toggleFavorite(song)}><FiHeart fill={liked?'currentColor':'none'}/></button>
-      {onRemove && <button title="Remove from playlist" onClick={()=>onRemove(song.id)}><FiTrash2/></button>}
+      <button className="track-options" aria-label={'Options for '+song.name} onClick={()=>select(song)}><Ellipsis size={20}/></button>
       <time>{formatDuration(song.duration)}</time>
     </div>;
-  })}</div>;
+  })}</div>
+    {selected && <Sheet title={selected.name} close={()=>select(null)}>
+      <div className="song-actions">
+        <button onClick={action(toggleFavorite)}><FiHeart fill={saved?'currentColor':'none'}/>{saved?'Remove from favorites':'Add to favorites'}</button>
+        <button onClick={action(playNextInQueue)}><FiSkipForward/>Play next</button>
+        <button onClick={action(addToQueue)}><FiPlus/>Add to queue</button>
+        <button onClick={action(openAddToPlaylistModal)}><FiList/>Add to playlist</button>
+        {onRemove && <button onClick={action(song=>onRemove(song.id))}><FiTrash2/>Remove from playlist</button>}
+      </div>
+    </Sheet>}
+  </>;
 }
