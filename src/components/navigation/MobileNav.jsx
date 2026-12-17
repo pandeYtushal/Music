@@ -21,13 +21,13 @@ export default function MobileNav() {
             to={to}
             className={({ isActive }) =>
               `flex flex-col items-center justify-center w-full h-full gap-1 transition-colors ${
-                isActive ? 'text-primary' : 'text-secondary'
+                isActive ? 'text-accent' : 'text-secondary'
               }`
             }
           >
             <Icon size={20} strokeWidth={2} />
-            <span className="text-[9px] font-bold tracking-widest uppercase">
-              {label}
+            <span className="text-[11px] font-medium capitalize">
+              {label.toLowerCase()}
             </span>
           </NavLink>
         ))}

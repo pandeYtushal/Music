@@ -12,14 +12,14 @@ const DesktopPlayerBar = ({
 }) => {
   return (
     <div
-      className={`hidden md:flex justify-between items-center fixed bottom-6 left-0 right-0 mx-auto w-[95%] max-w-[1000px] z-[150] h-[88px] transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] bg-black/60 backdrop-blur-3xl border border-white/10 shadow-[0_30px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-[2.5rem] px-3 ${
+      className={`hidden md:flex justify-between items-center fixed bottom-0 inset-x-0 z-[150] h-[66px] transition-transform duration-200 bg-[#101010] border-t border-white/10 px-3 ${
         isExpanded ? 'translate-y-[150%] opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
       }`}
     >
       {/* LEFT PANE - NOW PLAYING */}
       <div className="flex items-center gap-4 px-4 w-[30%] min-w-[200px]">
         <div 
-          className="w-[3.25rem] h-[3.25rem] shrink-0 bg-black rounded-xl overflow-hidden relative shadow-lg cursor-pointer group/art border border-white/10"
+          className="w-11 h-11 shrink-0 bg-black rounded-sm overflow-hidden relative shadow-lg cursor-pointer group/art border border-white/10"
           onClick={onExpand}
         >
           <motion.img
@@ -39,7 +39,7 @@ const DesktopPlayerBar = ({
             {cleanText(title)}
           </p>
           <p 
-            className="text-[11px] text-white/60 truncate mt-0.5 uppercase tracking-widest font-medium"
+            className="text-[11px] text-white/60 truncate mt-0.5  font-medium"
           >
             {cleanText(artist)}
           </p>
@@ -48,7 +48,7 @@ const DesktopPlayerBar = ({
 
       {/* CENTER PANE - PLAYBACK & PROGRESS */}
       <div className="flex flex-col items-center justify-center w-[40%] max-w-[600px] px-4">
-        <div className="flex items-center gap-6 mb-1.5">
+        <div className="flex items-center gap-5 mb-0.5">
           <button 
             onClick={onToggleShuffle} 
             className={`transition-colors active:scale-95 ${shuffle ? 'text-primary' : 'text-secondary hover:text-primary'}`}
@@ -67,7 +67,7 @@ const DesktopPlayerBar = ({
 
           <button
             onClick={onTogglePlay}
-            className="w-[2.75rem] h-[2.75rem] rounded-full bg-white text-black flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-[0_0_20px_rgba(255,255,255,0.3)]"
+            className="w-8 h-8 rounded-full bg-accent text-black flex items-center justify-center hover:scale-105 active:scale-95 transition-all "
             aria-label={isPlaying ? "Pause" : "Play"}
           >
             {isPlaying ? <FiPause size={22} className="fill-current" /> : <FiPlay size={22} className="fill-current ml-1" />}
@@ -105,7 +105,7 @@ const DesktopPlayerBar = ({
           >
             <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden group-hover/seek:h-1.5 transition-all">
               <div 
-                className="h-full bg-primary rounded-full" 
+                className="h-full bg-accent rounded-full"
                 style={{ width: `${Math.min(Math.max(played * 100, 0), 100)}%` }} 
               />
             </div>
@@ -136,10 +136,11 @@ const DesktopPlayerBar = ({
           ref={volRef}
           className="w-24 h-4 flex items-center cursor-pointer group/vol relative"
           onMouseDown={(e) => onVolStart(e, volRef)}
+          onTouchStart={(e) => onVolStart(e, volRef)}
         >
           <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden group-hover/vol:h-1.5 transition-all">
             <div 
-              className="h-full bg-primary rounded-full" 
+              className="h-full bg-accent rounded-full"
               style={{ width: `${(isMuted ? 0 : volume) * 100}%` }} 
             />
           </div>

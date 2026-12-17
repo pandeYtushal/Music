@@ -21,12 +21,12 @@ const MiniPlayer = ({
     onTouchStart={onTouchStart}
     onTouchEnd={onTouchEnd}
   >
-    <div className="absolute top-0 left-0 right-0 h-[1px] bg-border/30">
-      <div className="h-full bg-primary/50 transition-none" style={{ width: `${Math.min(Math.max(played * 100, 0), 100)}%` }} />
+    <div className="absolute top-0 left-0 right-0 h-[3px] bg-border/30">
+      <div className="h-full bg-accent transition-none" style={{ width: `${Math.min(Math.max(played * 100, 0), 100)}%` }} />
     </div>
 
     <div className="relative flex items-center px-4 gap-4 h-16 touch-pan-y">
-      <div className="w-10 h-10 shrink-0 bg-surface overflow-hidden relative">
+      <div className="w-10 h-10 shrink-0 rounded-md bg-surface overflow-hidden relative">
         <motion.img
           src={imageUrl}
           alt={title}
@@ -37,13 +37,13 @@ const MiniPlayer = ({
 
       <div className="min-w-0 flex-1">
         <p className="font-display font-bold text-base text-primary truncate leading-tight">{cleanText(title)}</p>
-        <p className="text-[10px] tracking-widest text-secondary truncate uppercase">{cleanText(artist)}</p>
+        <p className="text-xs text-secondary truncate">{cleanText(artist)}</p>
       </div>
 
       <div className="flex items-center gap-4 pr-2" onClick={(e) => e.stopPropagation()}>
         <button
           onClick={() => { pulse(); onTogglePlay(); }}
-          className="text-primary active:scale-90 transition-all flex items-center justify-center"
+          className="text-accent active:scale-90 transition-all flex items-center justify-center"
         >
           {isPlaying ? <FiPause size={24} className="fill-current" /> : <FiPlay size={24} className="fill-current" />}
         </button>

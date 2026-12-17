@@ -55,14 +55,14 @@ function TrackRow({ song, playlist }) {
          <img src={pickImageUrl(song.image, '150x150')} alt={song.name} className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" />
       </div>
       <div className="min-w-0 flex-1 flex flex-col md:flex-row md:items-baseline md:gap-6 sm:ml-4">
-        <span className={`font-display font-bold text-2xl md:text-3xl group-hover:text-primary transition-colors truncate ${isCurrent ? 'text-primary' : 'text-secondary'}`}>
+        <span className={`font-display font-bold text-base group-hover:text-primary transition-colors truncate ${isCurrent ? 'text-primary' : 'text-secondary'}`}>
           {cleanText(song.name)}
         </span>
-        <span className="text-xs md:text-sm font-bold tracking-[0.2em] text-secondary truncate uppercase">
+        <span className="text-xs md:text-sm font-bold tracking-wide text-secondary truncate uppercase">
           {cleanText(song.album?.name, 'Single')}
         </span>
       </div>
-      <div className="text-xs font-bold tracking-[0.2em] text-secondary tabular-nums ml-4 shrink-0 self-center">
+      <div className="text-xs font-bold tracking-wide text-secondary tabular-nums ml-4 shrink-0 self-center">
         {formatDuration(song.duration)}
       </div>
     </div>
@@ -106,14 +106,14 @@ const RecentlyPlayed = () => {
   };
 
   return (
-    <div className="w-full pt-32 pb-32 px-6 md:px-12 animate-fade-in">
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-24 md:mb-32">
+    <div className="w-full py-8 px-[4%] animate-fade-in">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-5">
         <div>
-          <p className="text-[10px] font-bold tracking-[0.4em] text-secondary uppercase mb-8">History</p>
-          <h1 className="font-display font-bold text-5xl md:text-6xl lg:text-7xl text-primary leading-none uppercase tracking-tight">
+          <p className="text-[10px] font-bold tracking-wide text-secondary uppercase mb-5">History</p>
+          <h1 className="font-display font-bold text-3xl text-primary leading-none uppercase tracking-tight">
             Recently Played
           </h1>
-          <p className="text-xs font-bold tracking-[0.2em] text-secondary uppercase mt-8">
+          <p className="text-xs font-bold tracking-wide text-secondary uppercase mt-8">
             {recentlyPlayed.length} {recentlyPlayed.length === 1 ? 'Track' : 'Tracks'}
             {totalPlaybackString ? ` • ${totalPlaybackString} listening time` : ''}
           </p>
@@ -123,14 +123,14 @@ const RecentlyPlayed = () => {
             <>
               <button
                 onClick={() => setCurrentVideo(recentlyPlayed[0], recentlyPlayed)}
-                className="flex items-center gap-3 px-8 py-4 bg-primary text-background text-sm font-bold tracking-[0.2em] uppercase hover:bg-accent transition-colors active:scale-95 justify-center"
+                className="flex items-center gap-3 px-8 py-4 bg-primary text-background text-sm font-bold tracking-wide uppercase hover:bg-accent transition-colors active:scale-95 justify-center"
               >
                 <FiPlay size={20} className="fill-current" />
                 PLAY ALL
               </button>
               <button
                 onClick={handleClearHistory}
-                className={`flex items-center gap-3 px-8 py-4 border text-sm font-bold tracking-[0.2em] uppercase transition-colors justify-center active:scale-95 ${
+                className={`flex items-center gap-3 px-8 py-4 border text-sm font-bold tracking-wide uppercase transition-colors justify-center active:scale-95 ${
                   isConfirmingClear
                     ? 'bg-primary text-background border-primary'
                     : 'border-border/50 text-secondary hover:text-primary hover:border-primary'
@@ -145,7 +145,7 @@ const RecentlyPlayed = () => {
       </header>
 
       {recentlyPlayed.length > 4 && (
-        <div className="mb-24 md:mb-32 relative max-w-2xl">
+        <div className="mb-8 relative max-w-2xl">
           <div className="relative flex items-center border-b-2 border-border/30 focus-within:border-primary transition-colors duration-300">
             <FiSearch className="text-secondary mr-6" size={32} />
             <input
@@ -153,7 +153,7 @@ const RecentlyPlayed = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="SEARCH HISTORY..."
-              className="w-full py-6 md:py-8 bg-transparent font-display font-bold text-3xl md:text-5xl text-primary outline-none placeholder:text-border/50 uppercase tracking-tight"
+              className="w-full py-6 md:py-8 bg-transparent font-display font-bold text-3xl md:text-3xl text-primary outline-none placeholder:text-border/50 uppercase tracking-tight"
             />
             {searchQuery && (
               <button
@@ -175,7 +175,7 @@ const RecentlyPlayed = () => {
               <div key={groupTitle}>
                 <div className="flex items-center justify-between border-b border-border/30 pb-6 mb-12">
                   <h2 className="font-display font-bold text-3xl text-primary uppercase">{groupTitle}</h2>
-                  <span className="text-xs font-bold tracking-[0.2em] text-secondary uppercase">
+                  <span className="text-xs font-bold tracking-wide text-secondary uppercase">
                     {videos.length} {videos.length === 1 ? 'track' : 'tracks'}
                   </span>
                 </div>
@@ -190,22 +190,22 @@ const RecentlyPlayed = () => {
         </div>
       ) : recentlyPlayed.length > 0 ? (
         <div className="py-32 text-center">
-          <p className="font-display font-bold text-3xl md:text-5xl text-primary mb-6">No matching history</p>
-          <p className="text-xs font-bold tracking-[0.2em] text-secondary uppercase mb-12">No tracks match "{searchQuery}"</p>
+          <p className="font-display font-bold text-3xl md:text-3xl text-primary mb-6">No matching history</p>
+          <p className="text-xs font-bold tracking-wide text-secondary uppercase mb-12">No tracks match "{searchQuery}"</p>
           <button
             onClick={() => setSearchQuery('')}
-            className="inline-flex items-center gap-3 px-8 py-4 border border-primary text-primary text-sm font-bold tracking-[0.2em] uppercase hover:bg-primary hover:text-background transition-colors active:scale-95"
+            className="inline-flex items-center gap-3 px-8 py-4 border border-primary text-primary text-sm font-bold tracking-wide uppercase hover:bg-primary hover:text-background transition-colors active:scale-95"
           >
             CLEAR SEARCH
           </button>
         </div>
       ) : (
         <div className="py-32 text-center">
-          <p className="font-display font-bold text-3xl md:text-5xl text-primary mb-6">No playback history yet</p>
-          <p className="text-xs font-bold tracking-[0.2em] text-secondary uppercase mb-12">Start listening to build your history.</p>
+          <p className="font-display font-bold text-3xl md:text-3xl text-primary mb-6">No playback history yet</p>
+          <p className="text-xs font-bold tracking-wide text-secondary uppercase mb-12">Start listening to build your history.</p>
           <button
             onClick={() => navigate('/home')}
-            className="inline-flex items-center gap-3 px-8 py-4 border border-primary text-primary text-sm font-bold tracking-[0.2em] uppercase hover:bg-primary hover:text-background transition-colors active:scale-95"
+            className="inline-flex items-center gap-3 px-8 py-4 border border-primary text-primary text-sm font-bold tracking-wide uppercase hover:bg-primary hover:text-background transition-colors active:scale-95"
           >
             <FiCompass size={20} />
             EXPLORE MUSIC

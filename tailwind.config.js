@@ -7,22 +7,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#0B0B0C',
-        surface: '#121214',
-        'surface-raised': '#19191C',
+        background: '#080808',
+        surface: '#111111',
+        'surface-raised': '#191919',
         
-        primary: '#F4F3EF',
-        secondary: '#96969B',
-        muted: '#5F6065',
+        primary: '#fafafa',
+        secondary: '#aaaAAA',
+        muted: '#888888',
         
-        accent: '#00F0FF', // Cyan accent
-        'accent-hover': '#00C8D6',
+        accent: '#ffffff',
+        'accent-hover': '#dddddd',
         
         border: 'rgba(255,255,255,0.08)',
       },
       fontFamily: {
-        sans:    ['Inter', '-apple-system', 'system-ui', 'sans-serif'],
-        display: ['"Space Grotesk"', 'sans-serif'],
+        sans:    ['Geist Variable', '-apple-system', 'system-ui', 'sans-serif'],
+        display: ['"Geist Variable"', 'sans-serif'],
       },
       backdropBlur: {
         'xs': '2px',

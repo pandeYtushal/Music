@@ -60,43 +60,43 @@ const StatsDashboard = () => {
   }, [recentlyPlayed]);
 
   return (
-    <div className="w-full pt-32 pb-32 px-6 md:px-12 animate-fade-in">
-      <header className="mb-24 md:mb-32">
-        <p className="text-[10px] font-bold tracking-[0.4em] text-secondary uppercase mb-8">Metrics</p>
-        <h1 className="font-display font-bold text-5xl md:text-6xl lg:text-7xl text-primary leading-none uppercase tracking-tight mb-8">
+    <div className="w-full py-8 px-[4%] animate-fade-in">
+      <header className="mb-5">
+        <p className="text-[10px] font-bold tracking-wide text-secondary uppercase mb-5">Metrics</p>
+        <h1 className="font-display font-bold text-3xl text-primary leading-none uppercase tracking-tight mb-5">
           Listening Dossier
         </h1>
-        <p className="text-xs font-bold tracking-[0.2em] text-secondary uppercase">
+        <p className="text-xs font-bold tracking-wide text-secondary uppercase">
           Playback overview, artist frequencies, and audio statistics.
         </p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 md:gap-8 mb-32 border-b border-border/30 pb-32">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 md:gap-8 mb-8 border-b border-border/30 pb-32">
         <div className="flex flex-col">
           <FiClock className="text-secondary mb-8" size={32} />
-          <p className="text-[10px] font-bold tracking-[0.4em] text-secondary uppercase mb-4">Time Listened</p>
-          <p className="text-4xl md:text-5xl font-display font-bold text-primary tracking-tighter">
+          <p className="text-[10px] font-bold tracking-wide text-secondary uppercase mb-4">Time Listened</p>
+          <p className="text-3xl font-display font-bold text-primary tracking-tighter">
             {totalMinutes} <span className="text-xl md:text-3xl text-secondary">MINS</span>
           </p>
         </div>
         <div className="flex flex-col">
           <FiDisc className="text-secondary mb-8" size={32} />
-          <p className="text-[10px] font-bold tracking-[0.4em] text-secondary uppercase mb-4">Tracks</p>
-          <p className="text-4xl md:text-5xl font-display font-bold text-primary tracking-tighter">{recentlyPlayed.length}</p>
+          <p className="text-[10px] font-bold tracking-wide text-secondary uppercase mb-4">Tracks</p>
+          <p className="text-3xl font-display font-bold text-primary tracking-tighter">{recentlyPlayed.length}</p>
         </div>
         <div className="flex flex-col">
           <FiUser className="text-secondary mb-8" size={32} />
-          <p className="text-[10px] font-bold tracking-[0.4em] text-secondary uppercase mb-4">Top Artist</p>
-          <p className="text-3xl md:text-4xl font-display font-bold text-primary tracking-tighter leading-tight truncate">{topArtists[0]?.name || '—'}</p>
+          <p className="text-[10px] font-bold tracking-wide text-secondary uppercase mb-4">Top Artist</p>
+          <p className="text-3xl md:text-3xl font-display font-bold text-primary tracking-tighter leading-tight truncate">{topArtists[0]?.name || '—'}</p>
         </div>
         <div className="flex flex-col">
           <FiActivity className="text-secondary mb-8" size={32} />
-          <p className="text-[10px] font-bold tracking-[0.4em] text-secondary uppercase mb-4">Top Genre</p>
-          <p className="text-3xl md:text-4xl font-display font-bold text-primary tracking-tighter leading-tight truncate">{topGenres[0] || '—'}</p>
+          <p className="text-[10px] font-bold tracking-wide text-secondary uppercase mb-4">Top Genre</p>
+          <p className="text-3xl md:text-3xl font-display font-bold text-primary tracking-tighter leading-tight truncate">{topGenres[0] || '—'}</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 mb-32">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 mb-5">
         <div>
           <div className="flex items-center gap-4 mb-12 border-b border-border/30 pb-6">
             <h2 className="font-display font-bold text-3xl text-primary uppercase">Top Artists</h2>
@@ -110,9 +110,9 @@ const StatsDashboard = () => {
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-baseline gap-4">
                       <span className="text-xs font-bold text-secondary">{String(idx + 1).padStart(2, '0')}</span>
-                      <span className="text-2xl md:text-3xl font-display font-bold uppercase text-primary tracking-tight">{artist.name}</span>
+                      <span className="text-base font-display font-bold uppercase text-primary tracking-tight">{artist.name}</span>
                     </div>
-                    <span className="text-xs font-bold tracking-[0.2em] text-secondary uppercase">{artist.count} PLAYS</span>
+                    <span className="text-xs font-bold tracking-wide text-secondary uppercase">{artist.count} PLAYS</span>
                   </div>
                   <div className="w-full h-[2px] bg-border/30 overflow-hidden">
                     <div
@@ -134,7 +134,7 @@ const StatsDashboard = () => {
             {topGenres.map((genre, idx) => (
               <div key={idx} className="flex items-baseline gap-6 py-6 border-b border-border/30 group hover:bg-surface/10 transition-colors px-4 -mx-4">
                 <span className="text-xs font-bold text-secondary">{String(idx + 1).padStart(2, '0')}</span>
-                <span className="text-2xl md:text-3xl font-display font-bold uppercase text-primary tracking-tight group-hover:text-accent transition-colors">{genre}</span>
+                <span className="text-base font-display font-bold uppercase text-primary tracking-tight group-hover:text-accent transition-colors">{genre}</span>
               </div>
             ))}
           </div>
@@ -144,7 +144,7 @@ const StatsDashboard = () => {
       <div>
         <div className="flex items-center justify-between mb-12 border-b border-border/30 pb-6">
           <h2 className="font-display font-bold text-3xl text-primary uppercase">Playback Log</h2>
-          <span className="text-xs font-bold text-secondary tracking-[0.2em] uppercase">
+          <span className="text-xs font-bold text-secondary tracking-wide uppercase">
             {recentlyPlayed.length} ENTRIES
           </span>
         </div>
@@ -168,9 +168,9 @@ const StatsDashboard = () => {
               </div>
               <div className="flex-1 min-w-0 md:flex md:items-baseline md:gap-6">
                 <p className="text-xl md:text-3xl font-display font-bold uppercase text-primary truncate group-hover:text-accent transition-colors">{cleanText(song.name)}</p>
-                <p className="text-xs md:text-sm font-bold tracking-[0.2em] text-secondary truncate mt-1 md:mt-0">{cleanText(song.primaryArtists)}</p>
+                <p className="text-xs md:text-sm font-bold tracking-wide text-secondary truncate mt-1 md:mt-0">{cleanText(song.primaryArtists)}</p>
               </div>
-              <span className="text-xs font-bold tracking-[0.2em] text-secondary shrink-0 uppercase">
+              <span className="text-xs font-bold tracking-wide text-secondary shrink-0 uppercase">
                 {song.playedAt ? new Date(song.playedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'STREAMED'}
               </span>
             </div>
@@ -178,8 +178,8 @@ const StatsDashboard = () => {
 
           {recentlyPlayed.length === 0 && (
             <div className="py-32 text-center border-b border-border/30">
-              <p className="font-display font-bold text-3xl md:text-5xl text-primary mb-6 uppercase">No records</p>
-              <p className="text-xs font-bold tracking-[0.2em] text-secondary uppercase">Play tracks to populate your dossier.</p>
+              <p className="font-display font-bold text-3xl md:text-3xl text-primary mb-6 uppercase">No records</p>
+              <p className="text-xs font-bold tracking-wide text-secondary uppercase">Play tracks to populate your dossier.</p>
             </div>
           )}
         </div>
