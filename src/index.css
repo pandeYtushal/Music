@@ -7,12 +7,8 @@
 @layer base {
   :root {
     --bg-primary: #080808;
-    --bg-surface: #121212;
-    --bg-surface-raised: #191919;
     
     --text-primary: #F4F4F4;
-    --text-secondary: #969696;
-    --text-muted: #5F5F5F;
     
     --border-color: rgba(255, 255, 255, 0.08);
   }
@@ -54,9 +50,6 @@
 
 
 /* ── AdSense ────────────────────────────────────────── */
-.adsense-container { overflow: hidden !important; background: transparent !important; }
-.adsense-container iframe { background: transparent !important; background-color: transparent !important; color-scheme: dark !important; }
-ins.adsbygoogle[data-ad-status="unfilled"],
-.adsense-container:has(ins[data-ad-status="unfilled"]) { display: none !important; }
+ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
 img, video {filter:grayscale(1)}
 ::selection {background:#fff;color:#000}

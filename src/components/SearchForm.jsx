@@ -3,13 +3,7 @@ import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { FiSearch, FiArrowRight } from 'react-icons/fi';
 import { Input } from './ui/input';
 
-const languages = [
-  'Hindi', 'English', 'Punjabi', 'Tamil', 'Telugu', 'Bengali', 'Marathi', 'Malayalam',
-  'Kannada', 'Gujarati', 'Haryanvi', 'Bhojpuri', 'Urdu', 'Odia', 'Assamese', 'Rajasthani',
-  'Awadhi', 'Bodo', 'Chhattisgarhi', 'Dogri', 'Garhwali', 'Himachali', 'Kashmiri',
-  'Khasi', 'Konkani', 'Kumaoni', 'Maithili', 'Manipuri', 'Mizo', 'Nagpuri', 'Nepali',
-  'Sanskrit', 'Santali', 'Sindhi', 'Tulu',
-];
+import { languages } from '../utils/languages';
 
 export default function SearchForm({ large = false, onInput, inline = false }) {
   const [open, setOpen] = useState(false);

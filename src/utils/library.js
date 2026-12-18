@@ -1,10 +1,11 @@
-import { cleanText } from './text';
-import { safeUrl } from './media';
+import { cleanText } from './text.js';
+import { safeUrl } from './media.js';
 
+export const HISTORY_LIMIT = 100;
 const MAX_TEXT_LENGTH = 180;
-const MAX_LIST_ITEMS = 50;
-const MAX_PLAYLISTS = 30;
-const MAX_PLAYLIST_SONGS = 100;
+export const MAX_LIST_ITEMS = 500;
+export const MAX_PLAYLISTS = 100;
+export const MAX_PLAYLIST_SONGS = 300;
 const VALID_REPEAT_MODES = new Set(['off', 'all', 'one']);
 const VALID_QUALITIES = new Set(['48kbps', '96kbps', '160kbps', '320kbps']);
 
@@ -52,18 +53,19 @@ export const sanitizeSong = (song) => {
   } else if (typeof song.artists === 'string') {
     artistStr = clampText(song.artists, '');
   } else if (Array.isArray(song.primaryArtists)) {
-    artistStr = song.primaryArtists.map(a => typeof a === 'object' ? a.name : a).filter(Boolean).join(', ');
+    artistStr = song.primaryArtists.map(a => typeof a === 'object' ? a?.name : a).filter(Boolean).join(', ');
   } else if (song.artists?.primary) {
     artistStr = Array.isArray(song.artists.primary)
-      ? song.artists.primary.map(a => typeof a === 'object' ? a.name : a).filter(Boolean).join(', ')
+      ? song.artists.primary.map(a => typeof a === 'object' ? a?.name : a).filter(Boolean).join(', ')
       : String(song.artists.primary);
   }
 
   const rawImage = song.image || song.images || song.album?.image;
-  const rawDownloadUrl = song.downloadUrl || song.download_url || song.downloadUrls || song.url || song.media_url;
+  const rawDownloadUrl = song.downloadUrl || song.download_url || song.downloadUrls || song.media_url;
 
   return {
     id: clampText(song.id),
+    ...(Number.isSafeInteger(song.playedAt) && song.playedAt > 0 ? { playedAt: song.playedAt } : {}),
     name: clampText(song.name || song.title, 'Unknown Song'),
     primaryArtists: clampText(artistStr, 'Unknown Artist'),
     label: clampText(song.label, ''),
@@ -117,36 +119,13 @@ export const sanitizePlaylists = (playlists) => {
 
 export const sanitizeLibrary = (library = {}) => ({
   favorites: sanitizeSongList(library.favorites, MAX_LIST_ITEMS),
-  recentlyPlayed: sanitizeSongList(library.recentlyPlayed, 100),
+  recentlyPlayed: sanitizeSongList(library.recentlyPlayed, HISTORY_LIMIT),
   playlists: sanitizePlaylists(library.playlists),
   autoplay: typeof library.autoplay === 'boolean' ? library.autoplay : true,
   shuffle: typeof library.shuffle === 'boolean' ? library.shuffle : false,
   repeatMode: VALID_REPEAT_MODES.has(library.repeatMode) ? library.repeatMode : 'off',
   quality: VALID_QUALITIES.has(library.quality) ? library.quality : '320kbps',
 });
-
-export const isSongAcceptable = (song) => {
-  if (!song) return false;
-
-  const name = (song.name || '').toLowerCase();
-  const album = (song.album?.name || '').toLowerCase();
-  const artists = (song.primaryArtists || song.label || '').toLowerCase();
-
-  const badKeywords = [
-    'bhakti', 'bhajan', 'aarti', 'mantra', 'chalisa', 'devotional',
-    'hanuman', 'krishna', 'shiv ji', 'ganesh', 'shree ram', 'ram stuti',
-    'stotra', 'stotram', 'stuti', 'sloka', 'slokam', 'chalisha',
-    'bhagwan', 'katha', 'shlok', 'shloka', 'stuti'
-  ];
-
-  if (badKeywords.some(kw => name.includes(kw) || album.includes(kw) || artists.includes(kw))) {
-    return false;
-  }
-
-  // Removed strict language filtering to allow regional songs to flow freely into recommendations
-
-  return true;
-};
 
 // Preserve alternate versions and user history. Group matching recordings only for display.
 export function uniqueRecordings(songs) {

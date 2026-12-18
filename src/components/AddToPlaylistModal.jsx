@@ -25,6 +25,7 @@ const AddToPlaylistModal = () => {
     if (!newPlaylistName.trim()) return;
 
     const id = createPlaylist(newPlaylistName);
+    if (!id) return;
     addToPlaylist(id, pendingSong);
     setNewPlaylistName('');
     closeAddToPlaylistModal();

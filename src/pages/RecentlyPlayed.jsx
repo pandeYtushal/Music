@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { FiPlay, FiTrash2, FiSearch, FiX, FiCompass } from 'react-icons/fi';
 import { formatTotalDuration, formatDuration } from '../utils/format';
-import { useToast } from '../hooks/useToast';
+import { useToast } from '../store/useToastStore';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { cleanText } from '../utils/text';
 import { pickImageUrl } from '../utils/media';

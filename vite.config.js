@@ -20,11 +20,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'icon-192.png', 'icon-512.png', 'og-image.png'],
       manifest: {
-        name: 'Melody - Premium Music Streaming',
-        short_name: 'Melody',
-        description: 'A premium, ad-free music streaming experience featuring the latest hits, curated playlists, and high-quality audio.',
-        theme_color: '#5b5762ff',
-        background_color: '#030014',
+        name: 'Meld Music',
+        short_name: 'Meld',
+        description: 'Explore music by language, discover mixes and build playlists.',
+        theme_color: '#080808',
+        background_color: '#080808',
         display: 'standalone',
         icons: [
           {
@@ -78,12 +78,10 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('react') || id.includes('react-dom') || id.includes('react-router') || id.includes('scheduler')) {
-              return 'vendor-core';
-            }
             if (id.includes('react-icons') || id.includes('lucide')) {
               return 'vendor-icons';
             }
+            if (id.includes('react') || id.includes('scheduler')) return 'vendor-core';
             return 'vendor-packages';
           }
         }

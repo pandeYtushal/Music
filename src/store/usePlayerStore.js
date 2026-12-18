@@ -1,12 +1,23 @@
+import { useToastStore } from './useToastStore.js';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import {
+  HISTORY_LIMIT, MAX_LIST_ITEMS, MAX_PLAYLISTS, MAX_PLAYLIST_SONGS,
   createPlaylistId,
   sanitizeLibrary,
   sanitizePlaylistName,
   sanitizeSong,
   sanitizeSongList,
-} from '../utils/library';
+} from '../utils/library.js';
+
+const warn = message => useToastStore.getState().addToast(message, 'error');
+
+function recordPlay(song, history) {
+  return [
+    { ...song, playedAt: Date.now() },
+    ...history.filter(item => item.id !== song.id),
+  ].slice(0, HISTORY_LIMIT);
+}
 
 export const usePlayerStore = create(
   persist(
@@ -21,12 +32,14 @@ export const usePlayerStore = create(
       shuffle: false,
       repeatMode: 'off',
       quality: '320kbps',
+      eq:'flat',
+      fade:0,
+      setEq:eq=>set({eq}),
+      setFade:fade=>set({fade}),
       playlists: [],
       isAddToPlaylistModalOpen: false,
       pendingSong: null,
-      crossfade: false,
-      crossfadeDuration: 5,
-      eqPreset: 'flat',
+
 
       setCurrentVideo: (video, contextPlaylist = null) => {
         if (!video) {
@@ -43,25 +56,18 @@ export const usePlayerStore = create(
         const cleanVideo = sanitizeSong(video);
         if (!cleanVideo) return;
 
-        let newPlaylist = contextPlaylist ? sanitizeSongList(contextPlaylist, 100) : state.playlist;
+        // Live queues are independent of saved playlist limits.
+        const newPlaylist = contextPlaylist ? sanitizeSongList(contextPlaylist, Infinity) : [...state.playlist];
+        let index = newPlaylist.findIndex(v => v.id === cleanVideo.id);
+        if (index < 0) index = newPlaylist.push(cleanVideo) - 1;
 
-        if (!contextPlaylist && state.playlist.length === 0) {
-          newPlaylist = [cleanVideo];
-        }
-
-        const videoIdToFind = cleanVideo.id;
-        const index = newPlaylist.findIndex(v => v.id === videoIdToFind);
-
-        const newRecentlyPlayed = [
-          { ...cleanVideo, playedAt: Date.now() },
-          ...state.recentlyPlayed.filter(v => v.id !== cleanVideo.id),
-        ].slice(0, 100);
+        const newRecentlyPlayed = recordPlay(cleanVideo, state.recentlyPlayed);
 
         set({
           currentVideo: cleanVideo,
           isPlaying: true,
           playlist: newPlaylist,
-          currentIndex: index !== -1 ? index : 0,
+          currentIndex: index,
           recentlyPlayed: newRecentlyPlayed,
         });
       },
@@ -85,10 +91,7 @@ export const usePlayerStore = create(
         if (nextIndex < 0 || nextIndex >= state.playlist.length) return;
 
         const nextVideo = state.playlist[nextIndex];
-        const newRecentlyPlayed = [
-          { ...nextVideo, playedAt: Date.now() },
-          ...state.recentlyPlayed.filter(v => v.id !== nextVideo.id),
-        ].slice(0, 100);
+        const newRecentlyPlayed = recordPlay(nextVideo, state.recentlyPlayed);
         set({ currentVideo: nextVideo, currentIndex: nextIndex, isPlaying: true, recentlyPlayed: newRecentlyPlayed });
       },
 
@@ -104,10 +107,7 @@ export const usePlayerStore = create(
         if (prevIndex < 0 || prevIndex >= state.playlist.length) return;
 
         const prevVideo = state.playlist[prevIndex];
-        const newRecentlyPlayed = [
-          { ...prevVideo, playedAt: Date.now() },
-          ...state.recentlyPlayed.filter(v => v.id !== prevVideo.id),
-        ].slice(0, 50);
+        const newRecentlyPlayed = recordPlay(prevVideo, state.recentlyPlayed);
         set({ currentVideo: prevVideo, currentIndex: prevIndex, isPlaying: true, recentlyPlayed: newRecentlyPlayed });
       },
 
@@ -123,8 +123,9 @@ export const usePlayerStore = create(
         const cleanVideo = sanitizeSong(video);
         if (!cleanVideo?.id) return;
         const state = get();
+        if (state.currentVideo?.id === cleanVideo.id) return;
         const filteredQueue = state.playlist.filter(song => song.id !== cleanVideo.id);
-        const insertIndex = Math.max(0, state.currentIndex + 1);
+        const insertIndex = filteredQueue.findIndex(s => s.id === state.currentVideo?.id) + 1;
         const nextQueue = [
           ...filteredQueue.slice(0, insertIndex),
           cleanVideo,
@@ -206,7 +207,8 @@ export const usePlayerStore = create(
         if (isFavorite) {
           set({ favorites: state.favorites.filter(v => v.id !== cleanVideo.id) });
         } else {
-          set({ favorites: [cleanVideo, ...state.favorites].slice(0, 50) });
+          if (state.favorites.length >= MAX_LIST_ITEMS) return warn('Favorites full. Remove a track first.');
+          set({ favorites: [cleanVideo, ...state.favorites] });
         }
       },
 
@@ -218,11 +220,12 @@ export const usePlayerStore = create(
         repeatMode: state.repeatMode === 'off' ? 'all' : state.repeatMode === 'all' ? 'one' : 'off',
       })),
       setQuality: (quality) => set({ quality: sanitizeLibrary({ quality }).quality }),
-      toggleCrossfade: () => set((state) => ({ crossfade: !state.crossfade })),
-      setCrossfadeDuration: (duration) => set({ crossfadeDuration: Math.min(12, Math.max(0, duration)) }),
-      setEqPreset: (eqPreset) => set({ eqPreset }),
 
       createPlaylist: (name) => {
+        if (get().playlists.length >= MAX_PLAYLISTS) {
+          warn('Playlist limit reached. Delete a playlist first.');
+          return null;
+        }
         const id = createPlaylistId();
         const newPlaylist = { id, name: sanitizePlaylistName(name), songs: [], image: null };
         set((state) => ({ playlists: [...state.playlists, newPlaylist] }));
@@ -237,17 +240,20 @@ export const usePlayerStore = create(
         playlists: state.playlists.map(p => (p.id === id ? { ...p, name: sanitizePlaylistName(name) } : p)),
       })),
 
-      addToPlaylist: (playlistId, video) => set((state) => ({
-        playlists: state.playlists.map(p => {
-          const cleanVideo = sanitizeSong(video);
-          if (!cleanVideo) return p;
-          if (p.id === playlistId) {
-            if (p.songs.some(s => s.id === cleanVideo.id)) return p;
-            return { ...p, songs: [...p.songs, cleanVideo].slice(0, 100) };
-          }
-          return p;
-        }),
-      })),
+      addToPlaylist: (playlistId, video) => {
+        const song = sanitizeSong(video);
+        if (!song) return;
+        if (get().playlists.find(p => p.id === playlistId)?.songs.length >= MAX_PLAYLIST_SONGS) {
+          warn('Playlist full. Remove a track first.');
+          return;
+        }
+        set((state) => ({
+          playlists: state.playlists.map(p => {
+            if (p.id !== playlistId || p.songs.some(s => s.id === song.id)) return p;
+            return { ...p, songs: [...p.songs, song] };
+          }),
+        }));
+      },
 
       removeFromPlaylist: (playlistId, videoId) => set((state) => ({
         playlists: state.playlists.map(p =>
@@ -260,20 +266,18 @@ export const usePlayerStore = create(
     }),
     {
       name: 'melody-player-storage',
-      version: 2,
-      migrate: (persistedState) => sanitizeLibrary(persistedState),
-      partialize: (state) => ({
-        favorites: sanitizeSongList(state.favorites, 50),
-        recentlyPlayed: sanitizeSongList(state.recentlyPlayed, 100),
-        autoplay: state.autoplay,
-        shuffle: state.shuffle,
-        repeatMode: state.repeatMode,
-        quality: state.quality,
-        playlists: sanitizeLibrary({ playlists: state.playlists }).playlists,
-        crossfade: state.crossfade,
-        crossfadeDuration: state.crossfadeDuration,
-        eqPreset: state.eqPreset,
-      }),
+      version: 3,
+      storage: createJSONStorage(() => ({
+        getItem: key => window.localStorage.getItem(key),
+        removeItem: key => window.localStorage.removeItem(key),
+        setItem(key, value) {
+          try { window.localStorage.setItem(key, value); }
+          catch { warn('Storage full or unavailable. Changes are only in memory. Export your library in Settings.'); }
+        },
+      })),
+      migrate: state => sanitizeLibrary(state),
+      partialize: ({favorites, recentlyPlayed, playlists, autoplay, shuffle, repeatMode, quality, eq, fade}) =>
+        ({favorites, recentlyPlayed, playlists, autoplay, shuffle, repeatMode, quality, eq, fade}),
     },
   ),
 );

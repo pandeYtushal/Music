@@ -26,38 +26,30 @@
   <meta property="og:site_name" content="Meld" />
   <meta property="og:title" content="Meld — High-Fidelity Music Streaming" />
   <meta property="og:description" content="High-fidelity seamless music streaming. Discover trending tracks, classics, and playlists." />
-  <meta property="og:image" content="/icon-192.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
+  <meta property="og:image" content="/og-image.png" />
+  <meta property="og:image:width" content="1024" />
+  <meta property="og:image:height" content="1024" />
   <meta property="og:locale" content="en_IN" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Meld — High-Fidelity Music Streaming" />
   <meta name="twitter:description" content="High-fidelity seamless music streaming. Discover trending tracks, classics, and playlists." />
-  <meta name="twitter:image" content="/icon-192.png" />
+  <meta name="twitter:image" content="/og-image.png" />
 
   <!-- Fonts provided by @fontsource in index.css -->
-  <!-- AdSense (loaded dynamically to maximize Lighthouse score above 95) -->
+  <!-- AdSense -->
   <script>
     window.addEventListener('load', () => {
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(() => {
-          const script = document.createElement('script');
-          script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8724734366896266";
-          script.crossOrigin = "anonymous";
-          script.async = true;
-          document.head.appendChild(script);
-        });
-      } else {
-        setTimeout(() => {
-          const script = document.createElement('script');
-          script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8724734366896266";
-          script.crossOrigin = "anonymous";
-          script.async = true;
-          document.head.appendChild(script);
-        }, 3000);
-      }
+      const loadAds = () => {
+        const script = document.createElement('script');
+        script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8724734366896266";
+        script.crossOrigin = 'anonymous';
+        script.async = true;
+        document.head.appendChild(script);
+      };
+      if ('requestIdleCallback' in window) requestIdleCallback(loadAds);
+      else setTimeout(loadAds, 3000);
     });
   </script>
 </head>

@@ -3,17 +3,6 @@
  * ─────────────────────────────────────────────────────────────
  * Singleton wrapper around the YouTube IFrame Player API.
  *
- * Usage:
- *   import { ytPlayer } from './youtube-player';
- *   ytPlayer.init({ onReady, onStateChange, onProgress, onError });
- *   ytPlayer.play('dQw4w9WgXcQ');
- *   ytPlayer.pause();
- *   ytPlayer.seekTo(42);         // seconds
- *   ytPlayer.setVolume(80);      // 0-100
- *   ytPlayer.getDuration();      // seconds
- *   ytPlayer.getCurrentTime();   // seconds
- *   ytPlayer.destroy();
- *
  * The IFrame is mounted in a hidden off-screen container so only
  * audio plays — exactly like saloon.wtf.
  * ─────────────────────────────────────────────────────────────
@@ -21,12 +10,10 @@
 
 // YouTube IFrame player states
 export const YT_STATE = {
-  UNSTARTED: -1,
   ENDED: 0,
   PLAYING: 1,
   PAUSED: 2,
   BUFFERING: 3,
-  CUED: 5,
 };
 
 const CONTAINER_ID = '__yt_hidden_player__';
@@ -36,10 +23,8 @@ const SCRIPT_ID = '__yt_iframe_api__';
 let _player = null;
 let _ready = false;
 let _pendingVideoId = null;
-let _pendingAutoplay = false;
 let _switching = false; 
 let _callbacks = {
-  onReady: null,
   onStateChange: null,
   onProgress: null,
   onError: null,
@@ -89,12 +74,11 @@ window.onYouTubeIframeAPIReady = () => {
       origin: window.location.origin,
     },
     events: {
-      onReady: (e) => {
+      onReady: () => {
         _ready = true;
-        if (_callbacks.onReady) _callbacks.onReady(e);
         // Play any queued video
         if (_pendingVideoId) {
-          _playNow(_pendingVideoId, _pendingAutoplay);
+          _playNow(_pendingVideoId);
           _pendingVideoId = null;
         }
       },
@@ -123,15 +107,10 @@ window.onYouTubeIframeAPIReady = () => {
 };
 
 // ── Internal play helper ──────────────────────────────────────
-const _playNow = (videoId, autoplay = true) => {
+const _playNow = (videoId) => {
   if (!_player) return;
-  _switching = true; // suppress stale events from the old video
-  if (autoplay) {
-    _player.loadVideoById({ videoId, suggestedQuality: 'small' });
-  } else {
-    _player.cueVideoById({ videoId, suggestedQuality: 'small' });
-    _switching = false; // cue doesn't fire events, clear immediately
-  }
+  _switching = true;
+  _player.loadVideoById({ videoId, suggestedQuality: 'small' });
 };
 
 // ── Progress polling ──────────────────────────────────────────
@@ -161,7 +140,7 @@ export const ytPlayer = {
   /**
    * Initialize the YouTube player.
    * Safe to call multiple times — re-uses the existing instance.
-   * @param {{ onReady?, onStateChange?, onProgress?, onError? }} callbacks
+   * @param {{ onStateChange?, onProgress?, onError? }} callbacks
    */
   init(callbacks = {}) {
     _callbacks = { ..._callbacks, ...callbacks };
@@ -175,19 +154,24 @@ export const ytPlayer = {
    * Load and play a YouTube video by ID.
    * If the player isn't ready yet, queues the request.
    * @param {string} videoId
-   * @param {boolean} [autoplay=true]
    */
-  play(videoId, autoplay = true) {
+  play(videoId) {
     if (!videoId) return;
     if (_ready && _player) {
-      _playNow(videoId, autoplay);
+      _playNow(videoId);
     } else {
       _pendingVideoId = videoId;
-      _pendingAutoplay = autoplay;
       // Make sure the API is loading
       ensureContainer();
       loadApiScript();
     }
+  },
+
+  stop() {
+    _pendingVideoId = null;
+    _switching = false;
+    _stopProgress();
+    try { _player?.stopVideo(); } catch { /* not ready */ }
   },
 
   /** Pause playback */
@@ -227,19 +211,9 @@ export const ytPlayer = {
     try { _player?.unMute(); } catch { /* */ }
   },
 
-  /** Get current playback time in seconds */
-  getCurrentTime() {
-    try { return _player?.getCurrentTime?.() ?? 0; } catch { return 0; }
-  },
-
   /** Get total duration in seconds */
   getDuration() {
     try { return _player?.getDuration?.() ?? 0; } catch { return 0; }
-  },
-
-  /** Returns true if the YT IFrame API has loaded and player is ready */
-  isReady() {
-    return _ready;
   },
 
   /**

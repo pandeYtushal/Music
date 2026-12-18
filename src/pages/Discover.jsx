@@ -1,17 +1,17 @@
-import {uniqueRecordings} from '../utils/library';
+
 import {Link} from 'react-router-dom';
 import Mixes from '../components/Mixes';
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useRadio } from '../hooks/useRadio';
 import { FiArrowUpRight, FiPlay } from 'react-icons/fi';
 import CatalogPage from '../components/CatalogPage';
 import TrackRows from '../components/TrackRows';
 import { Button } from '../components/ui/button';
-import { searchSongs } from '../api/saavn';
+
 import { usePlayerStore } from '../store/usePlayerStore';
 
 const stations = [
-  ['New releases', 'new hindi songs'],
+  ['New releases', 'new songs'],
   ['Deep focus', 'instrumental acoustic lofi'],
   ['Night drive', 'late night drive electronic'],
   ['Soul & romance', 'soulful romantic acoustic'],
@@ -24,11 +24,7 @@ export default function Discover() {
   const [selected, select] = useState(0);
   const [title, query] = stations[selected];
   const play = usePlayerStore(s => s.setCurrentVideo);
-  const { data: songs = [], isFetching, refetch } = useQuery({
-    select:uniqueRecordings,
-    queryKey: ['station', query],
-    queryFn: () => searchSongs(query, { limit: 16 }),
-  });
+  const { data: songs = [], isFetching, refetch } = useRadio(query,16);
 
   return <CatalogPage title="Discover" action={<Link to="/search">Languages ↗</Link>}>
     <div className="catalog-split">

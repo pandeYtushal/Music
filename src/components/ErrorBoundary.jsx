@@ -4,15 +4,14 @@ import { FiAlertTriangle, FiRefreshCw } from 'react-icons/fi';
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
+  static getDerivedStateFromError() {
+    return { hasError: true };
   }
 
   componentDidCatch(error, errorInfo) {
-    // You can also log the error to an error reporting service here (like Sentry)
     console.error("ErrorBoundary caught an error:", error, errorInfo);
   }
 
@@ -27,20 +26,20 @@ class ErrorBoundary extends React.Component {
             Signal Lost
           </h1>
           <p className="text-secondary text-sm md:text-base font-bold tracking-[0.2em] uppercase mb-12 max-w-md">
-            Something went wrong while loading this page. Our systems have logged the error.
+            Something went wrong while loading this page.
           </p>
           <button
             onClick={() => window.location.reload()}
             className="px-8 py-4 bg-primary text-background font-bold text-sm tracking-[0.2em] uppercase hover:bg-accent transition-colors flex items-center gap-3 active:scale-95"
           >
             <FiRefreshCw size={18} />
-            RESTORE CONNECTION
+            Reload page
           </button>
         </div>
       );
     }
 
-    return this.props.children; 
+    return this.props.children;
   }
 }
 

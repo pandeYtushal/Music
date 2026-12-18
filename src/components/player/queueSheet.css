@@ -1,0 +1,60 @@
+.action-sheet:has(.queue-sheet) {
+  margin:auto auto 0;width:min(100%,600px);max-width:100%;max-height:96dvh;
+  background:#0d0d0d;border:1px solid #282828;border-bottom:none;border-radius:26px 26px 0 0;overflow:hidden;
+}
+.action-sheet:has(.queue-sheet)>div {padding:0}
+.queue-sheet {display:flex;flex-direction:column;height:min(88dvh,860px);padding:0 18px env(safe-area-inset-bottom);user-select:none}
+.queue-sheet button {display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
+.queue-pull {display:grid;place-items:center;min-height:24px;touch-action:none;cursor:grab}
+.queue-pull:before {content:'';width:38px;height:4px;background:#555;border-radius:6px}
+.queue-heading,.queue-current,.queue-views,.line-body {display:flex;align-items:center}
+.queue-heading {position:relative;z-index:3;margin:0 -8px 14px 0}
+.queue-heading h2 {font-size:26px;font-weight:630;letter-spacing:-.055em}
+.queue-heading small {color:#aaa;font-size:12px;margin:4px auto 0 12px}
+.queue-heading button svg {width:21px}
+.queue-menu {position:absolute;right:8px;top:100%;border-radius:14px;background:#212121;padding:6px;box-shadow:0 12px 38px #000b;border:1px solid #333}
+.queue-menu button {justify-content:start;gap:12px;padding:0 14px;width:100%;font-size:14px;border-radius:8px}
+.queue-menu button:hover {background:#333}
+.queue-menu button:disabled {opacity:.45}
+.queue-current {background:#f1f1ee;color:#111;gap:14px;border-radius:17px;padding:12px}
+.queue-current img {width:clamp(56px,17vw,72px);aspect-ratio:1;object-fit:cover;border-radius:9px}
+.queue-current>div,.line-song span {flex:1;min-width:0}
+.queue-current em {display:flex;align-items:center;gap:7px;line-height:14px;font-style:normal;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.queue-current em span {display:flex;align-items:center;height:14px;gap:2px}
+.queue-current i {width:2px;background:#111;animation:queue-pulse .65s ease-in-out infinite alternate}
+@keyframes queue-pulse {to{transform:scaleY(.28)}}
+.queue-sheet b,.queue-sheet small {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.queue-current b {font-size:17px;letter-spacing:-.035em;line-height:1.25}
+.queue-current small {font-size:12px;color:#555;margin-top:2px}
+.queue-current button {background:#111;color:white;border-radius:50%;width:44px;flex:none}
+.queue-current button svg {width:19px}
+.queue-views {gap:20px;margin:15px 0 6px;border-bottom:1px solid #252525}
+.queue-views button {gap:7px;color:#999;font-size:14px;font-weight:500}
+.queue-views button[aria-pressed=true] {color:white;box-shadow:inset 0 -2px white}
+.queue-views button:last-child {margin-left:auto;font-size:13px;justify-content:end;color:#ccc}
+.queue-views span,.line-body time {font:12px monospace;color:#999}
+.queue-sheet ol {overflow:auto;overscroll-behavior:contain;scrollbar-width:none;flex:1;min-height:0}
+.queue-sheet li {position:relative;isolation:isolate;overflow:hidden;border-radius:8px}
+.queue-sheet .sorting {z-index:2;box-shadow:0 6px 20px #0009}
+.line-body {position:relative;gap:8px;background:#0d0d0d;transition:transform .18s ease}
+.line-body[data-revealed=true] {transform:translateX(-62px)}
+.queue-sheet .line-remove {position:absolute;inset:0 0 0 auto;width:62px;background:#333}
+.sorting .line-body,.line-body:hover {background:#191919}
+.line-body .line-song {flex:1;min-width:0;text-align:left;gap:13px;padding:9px 0;touch-action:pan-y;-webkit-touch-callout:none}
+.line-song img {width:42px;height:42px;object-fit:cover;border-radius:7px}
+.line-song b {font-size:15px;letter-spacing:-.02em;font-weight:520}
+.line-song small {font-size:13px;color:#a2a2a2;margin-top:2px}
+.line-grip {touch-action:none;cursor:grab;color:#bbb}
+.queue-empty {padding:34px 0;text-align:center;font-size:14px;color:#aaa}
+@media(max-height:500px){
+ .queue-sheet {height:94dvh}
+ .queue-current,.queue-pull {display:none}
+ .queue-heading,.queue-views {margin-block:2px}
+}
+@media(max-width:350px){
+ .queue-sheet {padding-inline:12px}
+ .queue-current {gap:9px}
+ .queue-current em {letter-spacing:0}
+ .queue-heading small {margin-left:8px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.line-body {transition:none}}

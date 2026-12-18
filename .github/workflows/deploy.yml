@@ -34,6 +34,9 @@ jobs:
       - name: Run ESLint Checks
         run: npm run lint
 
+      - name: Run regression tests
+        run: npm test
+
       - name: Run Production Compilation Build
         run: npm run build
 

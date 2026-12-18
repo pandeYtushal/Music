@@ -1,12 +1,12 @@
-# Melody - Architecture & Production Guidelines
+# Meld - Architecture & Production Guidelines
 
-This document outlines the software architecture, design systems, performance optimizations, and security policies governing the Melody streaming client.
+This document outlines the software architecture, design systems, performance optimizations, and security policies governing the Meld streaming client.
 
 ---
 
 ## 1. System Architecture
 
-Melody is built as a single-page React application powered by Vite, Zustand, and TanStack Query.
+Meld is built as a single-page React application powered by Vite, Zustand, and TanStack Query.
 
 ```mermaid
 graph TD
@@ -19,8 +19,10 @@ graph TD
 ### State Management Strategy
 - **Zustand (`src/store/usePlayerStore.js`)**: Coordinates music playback state (active song, queue, loop/shuffle parameters).
   - *Performance Guideline*: Always select properties individually (e.g., `usePlayerStore(state => state.activeSong)`) to isolate components from frequent playback progress ticks.
-- **TanStack Query (`src/App.jsx` client)**: Manages asynchronous caching for search catalog and regional pages.
-  - *Caching configuration*: Static music catalog responses are held with a `staleTime` of 10 minutes and `gcTime` of 45 minutes to eliminate redundant back-and-forth network calls.
+- **TanStack Query (`src/main.jsx` client)**: Manages asynchronous caching for search catalog and regional pages.
+  - Default stale time is one minute. Radio queries use five minutes and curated mixes ten minutes.
+- **Local personalization**: `src/store/listening.js` keeps 500 recent sessions independently of the 100 distinct recent tracks. `src/utils/radio.js` ranks provider results for Home, Discover and autoplay. A skip is Next before 20 tracked seconds.
+- **Audio**: `src/components/Player.jsx` coordinates HTML audio and the YouTube iframe. Equalization uses Web Audio for compatible streams; crossfade overlaps a preloaded direct stream. Neither effect processes iframe audio.
 
 ---
 
@@ -29,13 +31,13 @@ graph TD
 The codebase is organized into high-cohesion, decoupled modules:
 
 ```text
-├── .github/workflows/   # CI/CD pipelines (compilation and lint checks)
+├── .github/workflows/   # CI/CD pipelines (tests, compilation and lint checks)
 ├── public/              # Static PWA assets (local maskable icons)
 ├── src/
 │   ├── api/             # REST client integrations (Saavn endpoints)
-│   ├── components/      # Reusable visual components (Navbar, Sidebar, VideoGrid)
+│   ├── components/      # Reusable visual components (TrackRows, Mixes, Sheet)
 │   │   └── player/      # Playback layout parts (MiniPlayer, DesktopPlayerBar)
-│   ├── hooks/           # custom React Hooks (useDocumentTitle, useToast)
+│   ├── hooks/           # custom React Hooks (useDocumentTitle, useRadio)
 │   ├── pages/           # Route-level views (Home, Playlists, Settings)
 │   ├── store/           # Global state micro-stores (Zustand)
 │   ├── utils/           # Clamped math, sanitizations, and secure logging helpers

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import Sheet from '../Sheet';
+import QueueSheet from './QueueSheet';
 import { pickImageUrl } from '../../utils/media';
 import { Share2, AudioLines, GripVertical, ListPlus, ListMusic, ChevronUp } from 'lucide-react';
 
@@ -39,12 +39,12 @@ function QueueRow({song, current, onPlay, onRemove, playing}) {
       </span>
       <span className="queue-label"><strong>{name}</strong><small>{cleanText(song.primaryArtists)}</small></span>
     </button>
-    <time>{fmt(song.duration)}</time>
+    <time>{song.duration ? fmt(song.duration) : '—'}</time>
     <button className="queue-remove" aria-label={'Remove '+name} onClick={onRemove}><FiX size={17}/></button>
   </li>;
 }
 
-function Queue({playlist, currentIndex, playing, onPlay, onRemove, onClear, onReorder, wide}) {
+function Queue({playlist, currentIndex, playing, onPlay, onRemove, onClear, onReorder}) {
   const sensors = useSensors(
     useSensor(PointerSensor, {activationConstraint:{distance:5}}),
     useSensor(KeyboardSensor, {coordinateGetter:sortableKeyboardCoordinates}),
@@ -61,7 +61,7 @@ function Queue({playlist, currentIndex, playing, onPlay, onRemove, onClear, onRe
   return <section className="play-queue" aria-label="Playback queue">
     <header>
       <div>
-        {wide && <h2>Queue</h2>}
+        <h2>Queue</h2>
         <p>{playlist.length} {playlist.length===1?'track':'tracks'} · {formatTotalDuration(playlist) || 'Duration unknown'}</p>
       </div>
       {playlist.length>1 && <button onClick={onClear} title="Keep only the current track">Clear queue</button>}
@@ -85,15 +85,15 @@ const FullScreenPlayer = ({
   onToggleShuffle, onCycleRepeat, onToggleMute,
   onCollapse, onAddToPlaylist,
   onSetCurrentVideo, onRemoveFromQueue, onClearQueue, onReorderQueue,
-  onSeek, onVolume, onShare,
+  onSeek, onVolume, onShare, initialQueue,
 }) => {
-  const [queueOpen,setQueueOpen] = useState(false);
+  const [queueOpen,setQueueOpen] = useState(initialQueue);
   const mobile = useMedia('(max-width:767px)');
   const wide = useMedia('(min-width:1024px) and (min-height:600px)');
   const level = isMuted ? 0 : Math.round(volume*100);
   const next = shuffle ? null : repeatMode==='one' ? currentVideo :
     playlist[currentIndex+1] ?? (repeatMode==='all' ? playlist[0] : null);
-  const queue = <Queue playlist={playlist} currentIndex={currentIndex} playing={isPlaying} wide={wide}
+  const queue = <Queue playlist={playlist} currentIndex={currentIndex} playing={isPlaying}
     onClear={onClearQueue} onRemove={onRemoveFromQueue} onReorder={onReorderQueue}
     onPlay={(song,i)=>i===currentIndex ? onTogglePlay() : onSetCurrentVideo(song,playlist)}/>;
   return <motion.section className="deck" aria-label="Now playing" initial={{opacity:0}} animate={{opacity:1}}>
@@ -148,7 +148,9 @@ const FullScreenPlayer = ({
       </div>
       {wide && <aside>{queue}</aside>}
     </div>
-    {!wide && queueOpen && <Sheet title="Queue" close={()=>setQueueOpen(false)}>{queue}</Sheet>}
+    {!wide && queueOpen && <QueueSheet playlist={playlist} currentIndex={currentIndex} currentVideo={currentVideo}
+      isPlaying={isPlaying} onTogglePlay={onTogglePlay} onPlay={onSetCurrentVideo} onRemove={onRemoveFromQueue}
+      onClear={onClearQueue} onReorder={onReorderQueue} close={()=>setQueueOpen(false)}/>}
   </motion.section>;
 };
 

@@ -33,12 +33,19 @@ function MixCard({mix,index,open,onClick}) {
   </motion.button>;
 }
 
-async function resolveMix(titles) {
-  const tracks = await Promise.all(titles.map(async title=>{
-    const results = await searchSongs(title,{limit:8});
-    return results.find(s=>s.name.toLowerCase().startsWith(title.toLowerCase()) &&
-      !/remix|karaoke|slowed|cover|reverb/i.test(s.name) && (pickAudioUrl(s.downloadUrl) || isYouTubeId(s.id)));
-  }));
+async function resolveMix(titles,signal) {
+  const tracks = new Array(titles.length);
+  let cursor = 0;
+  async function worker() {
+    while (cursor < titles.length && !signal.aborted) {
+      const index = cursor++;
+      const title = titles[index].toLowerCase();
+      const results = await searchSongs(title,{limit:8,signal}).catch(()=>[]);
+      tracks[index] = results.find(s=>s.name.toLowerCase().startsWith(title) &&
+        !/remix|karaoke|slowed|cover|reverb/i.test(s.name) && (pickAudioUrl(s.downloadUrl) || isYouTubeId(s.id)));
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
   return tracks.filter(Boolean);
 }
 
@@ -47,7 +54,7 @@ export default function Mixes() {
   const play = usePlayerStore(s=>s.setCurrentVideo);
   const mix = mixes[selected];
   const {data=[],isFetching,refetch} = useQuery({
-    queryKey:['mix',selected], enabled:!!mix, queryFn:()=>resolveMix(mix[2]), staleTime:600000
+    queryKey:['mix',selected], enabled:!!mix, queryFn:({signal})=>resolveMix(mix[2],signal), staleTime:600000
   });
   return <section>
     <h2>Mixes</h2>

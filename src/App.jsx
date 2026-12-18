@@ -1,6 +1,5 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
 
 // Layout & UI Components
 import DesktopNav from './components/navigation/DesktopNav';
@@ -14,12 +13,9 @@ import Toast from './components/Toast';
 import Footer from './components/Footer';
 
 // Enhancements
-import ErrorBoundary from './components/ErrorBoundary';
 import GlobalLoader from './components/GlobalLoader';
 import ScrollToTop from './components/ScrollToTop';
 import NetworkStatus from './components/NetworkStatus';
-import SEO from './components/SEO';
-import usePageTracking from './hooks/usePageTracking';
 
 // Lazy-loaded Pages
 const Home = React.lazy(() => import('./pages/Home'));
@@ -55,16 +51,12 @@ function AppContent() {
     return () => window.removeEventListener('keydown',keys);
   }, []);
 
-  // Custom hooks
-  usePageTracking();
-
   return (
     <div className="relative flex flex-col min-h-screen text-primary bg-background font-sans selection:bg-surface-raised selection:text-primary z-0">
       <ScrollToTop />
       {panel==='commands' && <CommandPalette onClose={()=>setPanel(null)} onShortcuts={()=>setPanel('shortcuts')}/>}
       {panel==='shortcuts' && <ShortcutGuide onClose={()=>setPanel(null)}/>}
       <NetworkStatus />
-      <SEO /> {/* Base SEO, pages can override this */}
 
       {!isWelcomePage && <DesktopNav />}
 
@@ -92,7 +84,6 @@ function AppContent() {
 
       {!isWelcomePage && (
         <>
-
           <AddToPlaylistModal />
           <Toast />
           <MobileNav />
@@ -105,12 +96,8 @@ function AppContent() {
 
 export default function App() {
   return (
-    <ErrorBoundary>
-      <HelmetProvider>
-        <Router>
-          <AppContent />
-        </Router>
-      </HelmetProvider>
-    </ErrorBoundary>
+    <Router>
+      <AppContent />
+    </Router>
   );
 }

@@ -22,7 +22,7 @@ function SearchResults({term}){
     return ()=>clearTimeout(timer);
   },[draft]);
 
-  const {data=[],isFetching}=useQuery({select:uniqueRecordings,queryKey:['search',q],queryFn:()=>searchSongs(q,{limit:24}),enabled:!!q});
+  const {data=[],isFetching,isError,refetch}=useQuery({select:uniqueRecordings,queryKey:['search',q],retry:false,queryFn:({signal})=>searchSongs(q,{limit:24,signal}),enabled:!!q});
   let history=[];
   try { history=JSON.parse(localStorage.getItem('meld-search') || '[]').filter(x=>typeof x==='string'); } catch { /* optional */ }
   const links = items => <div className="search-links">{items.map((x,i) =>
@@ -34,6 +34,6 @@ function SearchResults({term}){
     <div className="lookup"><SearchForm large onInput={setDraft} inline={!draft.trim()}/></div>
     {!draft.trim() && history.length>0 && <section><h2>Recent searches</h2>{links(history)}</section>}
     {draft.trim() !== q ? <p role="status">Searching…</p> : q && (data.length ? <><h2>Tracks <i>{data.length}</i></h2><TrackRows songs={data}/></> :
-      <p role="status">{isFetching ? 'Searching…' : 'No tracks found. Try another search.'}</p>)}
+      <p role="status">{isFetching ? 'Searching…' : isError ? <button onClick={()=>refetch()}>Search unavailable. Try again</button> : 'No tracks found. Try another search.'}</p>)}
   </CatalogPage>;
 }

@@ -24,3 +24,5 @@ export const useToastStore = create((set) => ({
       toasts: state.toasts.filter((t) => t.id !== id),
     })),
 }));
+
+export const useToast = () => useToastStore(state => state.addToast);

@@ -59,7 +59,7 @@ const normalizeItem = (item) => {
     item.videoId ||
     (item.url ? item.url.replace('/watch?v=', '') : null) ||
     item.id;
-  if (!vId || typeof vId !== 'string') return null;
+  if (!/^[\w-]{11}$/.test(vId || '')) return null;
 
   return normalizeTrack({
     id: vId,
@@ -68,7 +68,7 @@ const normalizeItem = (item) => {
       .trim(),
     primaryArtists: item.author || item.uploaderName || item.channelTitle || 'Unknown Artist',
     image: `https://i.ytimg.com/vi/${vId}/hqdefault.jpg`,
-    duration: item.lengthSeconds || item.duration || 240,
+    duration: item.lengthSeconds || item.duration || 0,
   });
 };
 
@@ -79,7 +79,7 @@ const normalizeItem = (item) => {
  * @param {string}      query
  * @param {AbortSignal} [callerSignal]  Optional signal from the call site.
  */
-export const searchYouTubeInstances = async (query, callerSignal) => {
+const searchYouTubeInstances = async (query, callerSignal) => {
   const q = String(query || '').trim();
   if (!q) return [];
 
@@ -117,7 +117,7 @@ export const searchYouTubeInstances = async (query, callerSignal) => {
         }
         const tracks = items
           .slice(0, 20)
-          .map((item) => normalizeItem(item, type))
+          .map(normalizeItem)
           .filter(Boolean);
         if (tracks.length === 0) return Promise.reject(new Error('No valid tracks'));
         return tracks;
@@ -134,8 +134,8 @@ export const searchYouTubeInstances = async (query, callerSignal) => {
 };
 
 // ── Official YouTube Data API v3 (used when VITE_YOUTUBE_API_KEY is set) ──────
-const searchYouTubeOfficial = async (query) => {
-  const apiKey = import.meta.env.VITE_YOUTUBE_API_KEY;
+const searchYouTubeOfficial = async (query, signal) => {
+  const apiKey = import.meta.env?.VITE_YOUTUBE_API_KEY;
   if (!apiKey) return null;
 
   try {
@@ -148,7 +148,7 @@ const searchYouTubeOfficial = async (query) => {
         maxResults: 20,
         key: apiKey,
       },
-      timeout: 8000,
+      signal, timeout: 8000,
     });
     return (res.data.items || [])
       .map((item) =>
@@ -164,7 +164,7 @@ const searchYouTubeOfficial = async (query) => {
             item.snippet.thumbnails?.high?.url ||
             item.snippet.thumbnails?.medium?.url ||
             `https://i.ytimg.com/vi/${item.id.videoId}/hqdefault.jpg`,
-          duration: 240,
+          duration: 0,
         }),
       )
       .filter((t) => t.id);
@@ -183,14 +183,9 @@ export const searchYouTube = async (query, callerSignal) => {
   if (!q) return [];
 
   // Try official API first (free quota, no SSL issues)
-  const official = await searchYouTubeOfficial(q);
+  const official = await searchYouTubeOfficial(q, callerSignal);
+  callerSignal?.throwIfAborted();
   if (official?.length) return official;
 
-  // Race community instances
-  try {
-    return await searchYouTubeInstances(q, callerSignal);
-  } catch (e) {
-    if (e?.name !== 'AbortError') console.warn('[YT Community instances] all failed:', e.message);
-    return [];
-  }
+  return searchYouTubeInstances(q, callerSignal);
 };

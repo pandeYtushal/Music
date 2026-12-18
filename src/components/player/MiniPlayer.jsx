@@ -1,4 +1,4 @@
-import { Pause, Play, SkipForward } from 'lucide-react';
+import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useRef } from 'react';
 import { SeekBar } from './SeekBar';
@@ -20,6 +20,7 @@ export default function MiniPlayer({title, artist, imageUrl, trackId, isPlaying,
       <motion.img layoutId={'mini-'+trackId} src={imageUrl} alt=""/>
       <span><b>{title}</b><small>{artist}</small></span>
     </motion.button>
+    <button aria-label="Previous track" onClick={onPrev}><SkipBack size={20}/></button>
     <button aria-label={isPlaying?'Pause':'Play'} onClick={onTogglePlay}>
       {isPlaying?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}
     </button>

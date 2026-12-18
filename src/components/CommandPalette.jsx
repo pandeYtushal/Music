@@ -25,7 +25,7 @@ export default function CommandPalette({onClose,onShortcuts}) {
     return ()=>clearTimeout(timer);
   },[query]);
   const {data=[],isFetching} = useQuery({
-    queryKey:['palette',term],queryFn:()=>searchSongs(term,{limit:5}),enabled:!!term && term===query
+    queryKey:['palette',term],queryFn:({signal})=>searchSongs(term,{limit:5,signal}),enabled:!!term && term===query
   });
   const options = [
     ['Keyboard shortcuts',onShortcuts,Keyboard,'?'],

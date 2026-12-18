@@ -47,9 +47,6 @@
 .mixes span {min-width:0}
 .mixes b {font-size:clamp(15px,1.28vw,20px);letter-spacing:-.04em;white-space:normal}
 .mixes button:is(:hover,[aria-expanded=true]) small {color:#444}
-.chips {display:flex;gap:10px;flex-wrap:wrap}
-.chips a {font-size:14px;padding:6px 12px;border:1px solid #333}
-.chips a:hover {border-color:white}
 .track-rows {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
 .track-rows>div {display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff0d;padding:8px 0;min-width:0}
 .track-rows button:first-child {display:flex;align-items:center;gap:12px;text-align:left;position:relative;flex:1;min-width:0}
@@ -75,18 +72,18 @@
  .toolbar .wordmark {font-size:24px}
  .toolbar details {margin-left:auto}
  .music-page {padding-top:0}
- .shelf {grid-auto-columns:30%;gap:12px}
+ .shelf {grid-auto-columns:calc((100% - 30px)/4);gap:10px}
  .track-rows {grid-template-columns:1fr}
  .caption em {display:none}
  .music-page h2 {font-size:19px;margin-top:22px}
- .mixes button {min-height:74px}
- .mixes button>svg:first-child {width:40px}
+ .music-page .mixes button {min-height:58px;padding:9px 10px;gap:9px}
+ .mixes button>svg:first-child {width:clamp(28px,8.5vw,36px)}
  .mixes button>svg:last-child {display:none}
 }
 @media(max-width:520px){
- .shelf {grid-auto-columns:41%}
+ .shelf {grid-auto-columns:calc((100% - 20px)/3)}
  .mixes small {display:none}
- .mixes b {font-size:13px;line-height:1.25}
+ .mixes b {font-size:13px;line-height:1.25;letter-spacing:-.015em}
  .genres [role=tablist] {gap:20px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -211,6 +208,18 @@
  .music-page .track-rows small {font-size:13px}
  .library-tabs {top:52px}
  .mobile-tabs {border:0}
+ .home-page .genres [role=tablist] {display:flex;justify-content:space-between;gap:12px;min-width:max-content}
+ .home-page .genres [role=tab] {position:relative;border-radius:0}
+ .home-page .genres [role=tab][data-state=active]:before {display:none}
+ .home-page .genres [role=tab][data-state=active]:after {content:"";position:absolute;inset:auto 0 0;height:2px;background:white}
+ .home-page :is(.rotation h1,h2) {font-size:20px;line-height:1.25;letter-spacing:-.035em;margin:22px 0 12px}
+ .home-page .rotation h1 a {font-size:12px;font-weight:500;letter-spacing:0;color:#ccc}
+ .home-page .shelf button>div:first-child {margin-bottom:8px}
+ .home-page .caption b {font-size:13px}
+ .home-page .caption small {margin-top:1px}
+ .home-page .track-rows img {width:44px;height:44px;flex:none}
+ .home-page .track-rows>div {padding:8px 0}
+ html:has(.mini-deck) {scroll-padding-bottom:calc(144px + env(safe-area-inset-bottom))}
  .preferences section {padding:14px}
  .preferences label {gap:6px}
  .preferences select,.preferences input {font-size:16px;padding:6px}
@@ -220,7 +229,8 @@
  .station-list button {min-height:44px}
 }
 @media(max-width:359px){
- .mixes button>svg:first-child {width:30px}
+ .music-page .mixes button {gap:6px;padding-inline:7px}
+ .mixes button>svg:first-child {width:26px}
  .genres [role=tablist] {gap:12px}
  .genres [role=tab] {font-size:13px}
 }

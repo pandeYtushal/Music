@@ -21,7 +21,9 @@ export default function Playlists() {
 
   function create(event) {
     event.preventDefault();
-    if (name.trim()) navigate('/playlists/' + createPlaylist(name.trim()));
+    if (!name.trim()) return;
+    const id = createPlaylist(name.trim());
+    if (id) navigate('/playlists/' + id);
   }
 
   return <CatalogPage title="Library" action={

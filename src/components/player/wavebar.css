@@ -1,0 +1,88 @@
+.wavebar {display:none}
+@media (min-width:768px) {
+  .wavebar {
+    display:block;position:fixed;inset:auto 0 0;z-index:150;
+    background:#0e0e0e;border-top:1px solid #282828;
+  }
+  .wave-wash {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.055;filter:blur(36px) saturate(.7);clip-path:inset(0);pointer-events:none}
+  .wavebar[inert] {visibility:hidden}
+  .wave-console {
+    --key:42px;position:relative;
+    display:grid;align-items:center;
+    grid-template-columns:minmax(0,1fr) min(44%,680px) minmax(0,1fr);
+    grid-template-rows:46px 32px;
+    column-gap:clamp(16px,1.8vw,32px);max-width:1720px;margin:auto;
+    padding:7px clamp(16px,2.5vw,44px) 3px;
+  }
+  .wave-meta,.wave-transport,.wave-actions,.wave-seek {display:flex;align-items:center;min-width:0}
+  .wavebar button {
+    display:grid;place-items:center;flex:none;width:var(--key);height:44px;
+    color:#b6b6b6;border-radius:10px;transition:color .15s,background .15s,transform .15s;
+  }
+  .wavebar button:hover,.wavebar button[aria-pressed=true] {color:white}
+  .wavebar button:active {transform:scale(.94)}
+  .wavebar :is(button,.wave-volume input):focus-visible,.wave-track:has(input:focus-visible) {outline:2px solid white;outline-offset:2px}
+  .wavebar .wave-song {display:flex;flex:0 1 auto;width:auto;min-width:0;text-align:left;gap:14px;height:auto}
+  .wave-song img {flex:none;width:58px;height:58px;object-fit:cover;border-radius:11px}
+  .wave-song span {min-width:0}
+  .wave-song b,.wave-song small {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .wave-song b {color:white;font-size:17px;letter-spacing:-.025em;font-weight:600}
+  .wave-song small {color:#bababa;font-size:13px;margin-top:3px}
+  .wave-meta {grid-area:1/1/3/2;gap:8px}
+  .wave-actions {grid-area:1/3/3/4;justify-content:flex-end}
+  .wave-song:hover b {text-decoration:underline;text-underline-offset:3px}
+  .wave-meta button:last-child:hover,.wave-actions button:hover {background:#ffffff0b}
+  .wave-transport {grid-area:1/2;justify-content:center;gap:3px}
+  .wave-transport button:nth-child(even) {color:white}
+  .wave-transport button[aria-pressed=true] {position:relative}
+  .wave-transport button[aria-pressed=true]:after {content:'';position:absolute;bottom:3px;width:4px;height:4px;background:white;border-radius:50%}
+  .wave-transport .wave-play {width:46px;height:46px;border-radius:50%;background:white;color:black;margin:0 3px}
+  .wave-transport .wave-play:hover {color:black;transform:scale(1.05)}
+  .wave-transport button:not(.wave-play):hover {background:#222}
+  .wave-seek {grid-area:2/2;gap:14px}
+  .wave-seek time,.wave-marker {font:12px monospace;color:white}
+  .wave-seek time:last-child {color:#aaa}
+  .wave-track {flex:1;position:relative;height:32px}
+  .wave-track svg,.wave-track input {position:absolute;inset:0;width:100%;height:100%}
+  .wave-track svg {height:24px;top:4px;transition:transform .16s ease}
+  .wave-track:is(:hover,:focus-within) svg {transform:scaleY(1.14)}
+  .wave-track input {opacity:0;cursor:pointer;touch-action:none;appearance:none}
+  .wave-track input::-webkit-slider-thumb {appearance:none;width:1px;height:100%}
+  .wave-track input::-moz-range-thumb {width:1px;border:0}
+  .wave-cursor {position:absolute;top:3px;bottom:3px;width:2px;background:white;box-shadow:0 0 0 1px #111}
+  .wave-marker {position:absolute;transform:translateX(-50%);top:-26px;background:white;color:black;border-radius:5px;padding:3px 7px;pointer-events:none}
+  .wave-marker:after {content:'';position:absolute;top:27px;left:50%;width:1px;height:30px;background:white}
+  .wavebar .wave-queue {display:flex;justify-content:center;gap:6px;width:auto;min-width:54px;padding:0 6px;margin-right:6px}
+  .wave-queue small {font:12px monospace;color:#bbb}
+  .wave-volume {position:relative;display:grid;align-items:center;margin:0 13px 0 2px}
+  .wave-volume input {
+    appearance:none;width:clamp(78px,6.5vw,112px);height:44px;cursor:pointer;touch-action:none;
+    background:linear-gradient(90deg,#eee var(--level),#ffffff30 var(--level)) center / 100% 4px no-repeat;
+  }
+  .wave-volume input::-webkit-slider-thumb {appearance:none;width:11px;height:11px;background:white;border-radius:50%}
+  .wave-volume input::-moz-range-thumb {width:11px;height:11px;background:white;border:0;border-radius:50%}
+  .wave-volume span {position:absolute;pointer-events:none;opacity:0;top:-26px;left:var(--level);transform:translateX(-50%);font:12px monospace;background:white;color:black;padding:4px 7px;border-radius:5px}
+  .wave-volume:is(:hover,:focus-within) span {opacity:1}
+}
+@media(min-width:768px) and (max-width:1250px){
+  .wave-console {--key:36px;column-gap:16px;padding-inline:16px}
+  .wave-volume input {width:68px}
+  .wave-volume {margin:0 8px 0 0}
+  .wave-song img {width:46px;height:46px}
+  .wavebar .wave-song {gap:10px}
+  .wave-seek {gap:8px}
+}
+@media(min-width:768px) and (max-width:960px){
+  .wave-console {--key:32px;column-gap:8px;padding-inline:10px;grid-template-rows:44px 32px}
+  .wave-song img {width:40px;height:40px}
+  .wave-song b {font-size:14px}
+  .wave-song small {font-size:12px}
+  .wave-transport,.wave-meta {gap:0}
+  .wave-transport .wave-play {width:38px;height:38px;margin:0}
+  .wavebar .wave-queue {min-width:var(--key);padding:0;margin:0}
+  .wave-queue small {display:none}
+  .wave-volume input {width:52px}
+  .wave-volume {margin:0 4px 0 0}
+  .wave-seek time {font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.wavebar button,.wave-track svg {transition:none}}
